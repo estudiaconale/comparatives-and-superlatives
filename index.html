@@ -1,0 +1,1505 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Master Comparatives and Superlatives with Dyslexia</title>
+
+    <!-- Tailwind CSS CDN -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    
+    <!-- Google Fonts for Dyslexia Accessibility: Lexend & Atkinson Hyperlegible -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible:ital,wght@0,400;0,700;1,400;1,700&family=Lexend:wght@400;500;600;700&family=Inter:wght@400;600;700&display=swap" rel="stylesheet">
+    
+    <!-- FontAwesome Icons CDN -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" crossorigin="anonymous">
+
+    <style>
+        /* Base typography setups for accessibility */
+        .font-lexend { font-family: 'Lexend', sans-serif; }
+        .font-atkinson { font-family: 'Atkinson Hyperlegible', sans-serif; }
+        .font-inter { font-family: 'Inter', sans-serif; }
+
+        /* Themes for visual stress reduction */
+        .theme-cream { background-color: #FDFbf7; color: #1f2937; }
+        .theme-mint { background-color: #eef8f3; color: #111827; }
+        .theme-blue { background-color: #f0f4f8; color: #0f172a; }
+        .theme-peach { background-color: #fff7ed; color: #1c1917; }
+        .theme-dark { background-color: #121826; color: #f3f4f6; }
+
+        /* Card styles per theme */
+        .theme-cream .card-bg { background-color: #ffffff; border-color: #f3f0e6; }
+        .theme-mint .card-bg { background-color: #ffffff; border-color: #d1fae5; }
+        .theme-blue .card-bg { background-color: #ffffff; border-color: #e2e8f0; }
+        .theme-peach .card-bg { background-color: #ffffff; border-color: #ffedd5; }
+        .theme-dark .card-bg { background-color: #1e293b; border-color: #334155; color: #f8fafc; }
+
+        /* Letter spacing levels */
+        .spacing-normal { letter-spacing: normal; word-spacing: normal; line-height: 1.6; }
+        .spacing-wide { letter-spacing: 0.08em; word-spacing: 0.16em; line-height: 1.8; }
+        .spacing-wider { letter-spacing: 0.14em; word-spacing: 0.25em; line-height: 2.1; }
+
+        /* Interactive Reading Ruler Guide */
+        #reading-ruler {
+            position: fixed;
+            pointer-events: none;
+            height: 48px;
+            width: 100vw;
+            background: rgba(254, 240, 138, 0.35);
+            border-top: 2px solid #eab308;
+            border-bottom: 2px solid #eab308;
+            top: -100px;
+            left: 0;
+            z-index: 9999;
+            display: none;
+            box-shadow: 0 0 15px rgba(234, 179, 8, 0.2);
+            transition: top 0.05s ease-out;
+        }
+
+        /* Syllable visual chunk styling */
+        .syllable-chunk {
+            display: inline-block;
+            padding: 2px 6px;
+            margin: 0 2px;
+            border-radius: 6px;
+            font-weight: 700;
+        }
+        .syl-1 { background-color: #dbeafe; color: #1e40af; }
+        .syl-2 { background-color: #fef3c7; color: #92400e; }
+        .syl-3 { background-color: #dcfce7; color: #166534; }
+        .syl-4 { background-color: #fce7f3; color: #9d174d; }
+
+        .theme-dark .syl-1 { background-color: #1e3a8a; color: #bfdbfe; }
+        .theme-dark .syl-2 { background-color: #78350f; color: #fef3c7; }
+        .theme-dark .syl-3 { background-color: #064e3b; color: #bbf7d0; }
+        .theme-dark .syl-4 { background-color: #831843; color: #fbcfe8; }
+
+        /* Custom Audio Button Glow Animation */
+        @keyframes pulse-subtle {
+            0%, 100% { transform: scale(1); }
+            50% { transform: scale(1.05); }
+        }
+        .audio-btn:hover {
+            animation: pulse-subtle 1.2s infinite;
+        }
+
+        /* Focus Ring Customization for High Visibility */
+        button:focus-visible, input:focus-visible, select:focus-visible {
+            outline: 3px solid #3b82f6 !important;
+            outline-offset: 2px;
+        }
+    </style>
+</head>
+<body id="app-body" class="theme-cream font-lexend spacing-wide min-h-screen pb-16 transition-colors duration-200">
+
+    <!-- Reading Mask Overlay for Dyslexic Focus -->
+    <div id="reading-ruler"></div>
+
+    <!-- TOP ACCESSIBILITY CONTROL BAR -->
+    <header class="sticky top-0 z-50 bg-white/90 dark:bg-slate-900/90 backdrop-blur-md border-b border-slate-200 dark:border-slate-800 shadow-sm px-4 py-3">
+        <div class="max-w-7xl mx-auto flex flex-wrap items-center justify-between gap-3">
+            
+            <!-- Logo and App Title -->
+            <div class="flex items-center gap-3">
+                <div class="w-10 h-10 rounded-xl bg-blue-600 text-white flex items-center justify-center font-bold text-xl shadow-md">
+                    <i class="fa-solid fa-hands-holding-circle"></i>
+                </div>
+                <div>
+                    <h1 class="font-bold text-lg leading-tight text-slate-900 dark:text-white">Master Comparatives & Superlatives</h1>
+                    <p class="text-xs text-blue-600 dark:text-blue-400 font-medium">Dyslexia-Friendly Interactive Learning</p>
+                </div>
+            </div>
+
+            <!-- Accessibility Toolbar Tools -->
+            <div class="flex flex-wrap items-center gap-2 bg-slate-100 dark:bg-slate-800 p-1.5 rounded-2xl border border-slate-200 dark:border-slate-700 text-xs">
+                
+                <!-- Font Selector -->
+                <div class="flex items-center gap-1 px-2 py-1">
+                    <i class="fa-solid fa-font text-slate-500" title="Font Style"></i>
+                    <select id="font-select" onchange="changeFont(this.value)" class="bg-transparent font-semibold text-slate-700 dark:text-slate-200 cursor-pointer focus:outline-none">
+                        <option value="font-lexend">Lexend (Dyslexia-Optimized)</option>
+                        <option value="font-atkinson">Atkinson Hyperlegible</option>
+                        <option value="font-inter">Clean Sans (Inter)</option>
+                    </select>
+                </div>
+
+                <div class="h-4 w-[1px] bg-slate-300 dark:bg-slate-700"></div>
+
+                <!-- Theme / Contrast Overlay Selector -->
+                <div class="flex items-center gap-1.5 px-2 py-1">
+                    <i class="fa-solid fa-palette text-slate-500" title="Visual Contrast Overlay"></i>
+                    <button onclick="setTheme('theme-cream')" class="w-5 h-5 rounded-full bg-[#FDFbf7] border border-amber-300 shadow-sm hover:scale-110 transition-transform" title="Cream Theme (Reduces Scotopic Stress)"></button>
+                    <button onclick="setTheme('theme-mint')" class="w-5 h-5 rounded-full bg-[#eef8f3] border border-emerald-300 shadow-sm hover:scale-110 transition-transform" title="Mint Theme"></button>
+                    <button onclick="setTheme('theme-blue')" class="w-5 h-5 rounded-full bg-[#f0f4f8] border border-blue-300 shadow-sm hover:scale-110 transition-transform" title="Ice Blue Theme"></button>
+                    <button onclick="setTheme('theme-peach')" class="w-5 h-5 rounded-full bg-[#fff7ed] border border-orange-300 shadow-sm hover:scale-110 transition-transform" title="Peach Theme"></button>
+                    <button onclick="setTheme('theme-dark')" class="w-5 h-5 rounded-full bg-[#121826] border border-slate-600 shadow-sm hover:scale-110 transition-transform" title="Dark High Contrast"></button>
+                </div>
+
+                <div class="h-4 w-[1px] bg-slate-300 dark:bg-slate-700"></div>
+
+                <!-- Spacing Toggle -->
+                <div class="flex items-center gap-1 px-1">
+                    <button onclick="toggleSpacing()" class="px-2 py-1 rounded-lg bg-white dark:bg-slate-700 shadow-xs font-semibold text-slate-700 dark:text-slate-200 hover:bg-slate-50" title="Adjust Text & Word Spacing">
+                        <i class="fa-solid fa-arrows-left-right-to-line mr-1"></i><span id="spacing-btn-text">Wide Spacing</span>
+                    </button>
+                </div>
+
+                <div class="h-4 w-[1px] bg-slate-300 dark:bg-slate-700"></div>
+
+                <!-- Reading Ruler Toggle -->
+                <button id="ruler-toggle-btn" onclick="toggleRuler()" class="px-2 py-1 rounded-lg bg-white dark:bg-slate-700 shadow-xs font-semibold text-slate-700 dark:text-slate-200 hover:bg-slate-50">
+                    <i class="fa-solid fa-ruler-horizontal mr-1 text-amber-500"></i> Reading Ruler: <span id="ruler-status">OFF</span>
+                </button>
+
+                <div class="h-4 w-[1px] bg-slate-300 dark:bg-slate-700"></div>
+
+                <!-- Speech Speed Controller -->
+                <div class="flex items-center gap-1 px-2 py-1">
+                    <i class="fa-solid fa-volume-high text-blue-500" title="Audio Speed"></i>
+                    <span class="text-[11px] text-slate-500">TTS:</span>
+                    <button onclick="setSpeed(0.75)" class="px-1.5 py-0.5 rounded text-[11px] font-bold bg-slate-200 dark:bg-slate-700 hover:bg-blue-100">0.75x</button>
+                    <button onclick="setSpeed(0.9)" class="px-1.5 py-0.5 rounded text-[11px] font-bold bg-blue-600 text-white">0.9x</button>
+                </div>
+
+            </div>
+        </div>
+    </header>
+
+    <!-- MAIN APPLICATION CONTAINER -->
+    <main class="max-w-7xl mx-auto px-4 pt-6">
+
+        <!-- Welcome Banner for Dyslexic Learners -->
+        <div class="card-bg p-5 rounded-3xl border mb-6 shadow-sm flex flex-col md:flex-row items-center justify-between gap-4">
+            <div class="space-y-1 text-center md:text-left">
+                <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-blue-100 dark:bg-blue-900/50 text-blue-700 dark:text-blue-300 text-xs font-bold">
+                    <i class="fa-solid fa-star"></i> Multi-Sensory Grammar Learning
+                </div>
+                <h2 class="text-2xl font-bold">Master Comparatives & Superlatives</h2>
+                <p class="text-sm opacity-80 max-w-2xl">
+                    Structured step-by-step from <strong>A1 (Basic) to C1 (Advanced)</strong>. Uses audio, color-coded syllables, and dyslexic visual guides for effortless learning.
+                </p>
+            </div>
+
+            <!-- Global TTS Listen Welcome -->
+            <button onclick="speakText('Welcome to Master Comparatives and Superlatives for Dyslexia. Select your level from A1 to C1 or use the adjective tool to explore grammar rules.')" class="audio-btn px-4 py-3 bg-blue-600 hover:bg-blue-700 text-white rounded-2xl font-bold flex items-center gap-2 shadow-md shrink-0">
+                <i class="fa-solid fa-circle-play text-lg"></i> Listen Instructions
+            </button>
+        </div>
+
+        <!-- LEVEL SELECTOR TABS (A1 -> C1) -->
+        <div class="flex items-center gap-2 overflow-x-auto pb-3 mb-6 no-scrollbar">
+            <button onclick="switchLevel('A1')" id="tab-A1" class="level-tab flex-1 min-w-[120px] p-3 rounded-2xl border-2 font-bold text-center transition-all bg-blue-600 text-white border-blue-600 shadow-md">
+                <span class="block text-xs uppercase tracking-wider opacity-80">Level</span>
+                <span class="text-lg">A1 Beginner</span>
+            </button>
+            <button onclick="switchLevel('A2')" id="tab-A2" class="level-tab flex-1 min-w-[120px] p-3 rounded-2xl border-2 font-bold text-center transition-all card-bg border-slate-200 hover:border-blue-400">
+                <span class="block text-xs uppercase tracking-wider opacity-80">Level</span>
+                <span class="text-lg">A2 Elementary</span>
+            </button>
+            <button onclick="switchLevel('B1')" id="tab-B1" class="level-tab flex-1 min-w-[120px] p-3 rounded-2xl border-2 font-bold text-center transition-all card-bg border-slate-200 hover:border-blue-400">
+                <span class="block text-xs uppercase tracking-wider opacity-80">Level</span>
+                <span class="text-lg">B1 Intermediate</span>
+            </button>
+            <button onclick="switchLevel('B2')" id="tab-B2" class="level-tab flex-1 min-w-[120px] p-3 rounded-2xl border-2 font-bold text-center transition-all card-bg border-slate-200 hover:border-blue-400">
+                <span class="block text-xs uppercase tracking-wider opacity-80">Level</span>
+                <span class="text-lg">B2 Upper-Int.</span>
+            </button>
+            <button onclick="switchLevel('C1')" id="tab-C1" class="level-tab flex-1 min-w-[120px] p-3 rounded-2xl border-2 font-bold text-center transition-all card-bg border-slate-200 hover:border-blue-400">
+                <span class="block text-xs uppercase tracking-wider opacity-80">Level</span>
+                <span class="text-lg">C1 Advanced</span>
+            </button>
+        </div>
+
+        <!-- MAIN LAYOUT GRID (Content Left, Interactive Tools Right) -->
+        <div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
+
+            <!-- LEFT 2 COLUMNS: LESSON & EXERCISES -->
+            <div class="lg:col-span-2 space-y-6">
+
+                <!-- Mode Switcher (Theory vs Interactive Practice vs Games) -->
+                <div class="flex items-center justify-between border-b border-slate-200 dark:border-slate-800 pb-2">
+                    <div class="flex items-center gap-2">
+                        <button onclick="switchMode('theory')" id="mode-theory" class="px-4 py-2 rounded-xl font-bold bg-blue-100 text-blue-800 dark:bg-blue-900/60 dark:text-blue-200 text-sm">
+                            <i class="fa-solid fa-book-open mr-1.5"></i> Grammar Rules
+                        </button>
+                        <button onclick="switchMode('practice')" id="mode-practice" class="px-4 py-2 rounded-xl font-bold text-slate-600 dark:text-slate-400 hover:bg-slate-100 dark:hover:bg-slate-800 text-sm">
+                            <i class="fa-solid fa-pen-ruler mr-1.5"></i> Interactive Practice
+                        </button>
+                        <button onclick="switchMode('flashcards')" id="mode-flashcards" class="px-4 py-2 rounded-xl font-bold text-slate-600 dark:text-slate-400 hover:bg-slate-100 dark:hover:bg-slate-800 text-sm">
+                            <i class="fa-solid fa-cards-blank mr-1.5"></i> Audio Flashcards
+                        </button>
+                    </div>
+
+                    <span id="level-badge" class="px-3 py-1 bg-amber-100 text-amber-800 dark:bg-amber-900/50 dark:text-amber-200 text-xs font-bold rounded-full">
+                        Level A1 Active
+                    </span>
+                </div>
+
+                <!-- VIEW 1: THEORY & GRAMMAR RULES -->
+                <div id="view-theory" class="space-y-6">
+                    <!-- Dynamic level content injected here -->
+                </div>
+
+                <!-- VIEW 2: INTERACTIVE PRACTICE / EXERCISES -->
+                <div id="view-practice" class="hidden space-y-6">
+                    <!-- Practice items injected here -->
+                </div>
+
+                <!-- VIEW 3: FLASHCARDS -->
+                <div id="view-flashcards" class="hidden space-y-6">
+                    <!-- Flashcard deck injected here -->
+                </div>
+
+            </div>
+
+            <!-- RIGHT COLUMN: DYSLEXIA ADJECTIVE ANALYZER & TOOLKIT -->
+            <div class="space-y-6">
+                
+                <!-- DYSLEXIA ADJECTIVE ANALYZER TOOL -->
+                <div class="card-bg p-5 rounded-3xl border shadow-sm space-y-4">
+                    <div class="flex items-center justify-between">
+                        <h3 class="font-bold text-lg flex items-center gap-2">
+                            <i class="fa-solid fa-magnifying-glass-chart text-blue-600"></i> Adjective Inspector
+                        </h3>
+                        <span class="text-xs bg-blue-100 text-blue-800 px-2 py-0.5 rounded-full font-bold">Interactive</span>
+                    </div>
+                    
+                    <p class="text-xs opacity-75">
+                        Type any English adjective to break it down into colored syllables, see its rule, and listen to comparative & superlative forms.
+                    </p>
+
+                    <div class="relative">
+                        <input type="text" id="adjective-input" placeholder="Type adjective (e.g. happy, expensive, good)" 
+                               class="w-full p-3 pr-10 rounded-xl border border-slate-300 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 font-bold focus:outline-none text-sm"
+                               onkeyup="if(event.key==='Enter') analyzeAdjective()">
+                        <button onclick="analyzeAdjective()" class="absolute right-2 top-2 p-1.5 text-blue-600 hover:bg-blue-50 rounded-lg">
+                            <i class="fa-solid fa-arrow-right text-lg"></i>
+                        </button>
+                    </div>
+
+                    <!-- Inspector Output Card -->
+                    <div id="analyzer-result" class="p-4 rounded-2xl bg-slate-50 dark:bg-slate-800/80 border border-slate-200 dark:border-slate-700 space-y-3">
+                        <div class="text-center py-4 text-slate-400">
+                            <i class="fa-solid fa-spell-check text-3xl mb-2 block"></i>
+                            Type a word above or click a sample adjective below!
+                        </div>
+                    </div>
+
+                    <!-- Quick Sample Buttons -->
+                    <div class="space-y-1.5 pt-2">
+                        <span class="text-xs font-bold text-slate-400 block">Try sample words:</span>
+                        <div class="flex flex-wrap gap-1.5 text-xs">
+                            <button onclick="quickAnalyze('fast')" class="px-2.5 py-1 bg-slate-200 dark:bg-slate-700 rounded-lg hover:bg-blue-100 font-bold">fast (1-syl)</button>
+                            <button onclick="quickAnalyze('happy')" class="px-2.5 py-1 bg-slate-200 dark:bg-slate-700 rounded-lg hover:bg-blue-100 font-bold">happy (-y)</button>
+                            <button onclick="quickAnalyze('expensive')" class="px-2.5 py-1 bg-slate-200 dark:bg-slate-700 rounded-lg hover:bg-blue-100 font-bold">expensive (3-syl)</button>
+                            <button onclick="quickAnalyze('bad')" class="px-2.5 py-1 bg-slate-200 dark:bg-slate-700 rounded-lg hover:bg-blue-100 font-bold">bad (irregular)</button>
+                            <button onclick="quickAnalyze('clever')" class="px-2.5 py-1 bg-slate-200 dark:bg-slate-700 rounded-lg hover:bg-blue-100 font-bold">clever (2-syl)</button>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- DYSLEXIA GRAMMAR CHEAT SHEET -->
+                <div class="card-bg p-5 rounded-3xl border shadow-sm space-y-3 text-sm">
+                    <h3 class="font-bold text-base flex items-center gap-2">
+                        <i class="fa-solid fa-lightbulb text-amber-500"></i> Quick Dyslexia Memory Rules
+                    </h3>
+                    
+                    <ul class="space-y-2.5 text-xs">
+                        <li class="p-2.5 rounded-xl bg-blue-50 dark:bg-blue-950/40 border border-blue-100 dark:border-blue-900 flex items-start gap-2">
+                            <span class="font-bold text-blue-600">1.</span>
+                            <span><strong>1 Syllable (short):</strong> Add <strong class="text-blue-600">-er</strong> / <strong class="text-blue-600">-est</strong>.<br><em>e.g., tall &rarr; taller &rarr; tallest</em></span>
+                        </li>
+                        <li class="p-2.5 rounded-xl bg-amber-50 dark:bg-amber-950/40 border border-amber-100 dark:border-amber-900 flex items-start gap-2">
+                            <span class="font-bold text-amber-600">2.</span>
+                            <span><strong>Ends in -y:</strong> Change <em>-y</em> to <strong class="text-amber-600">-ier</strong> / <strong class="text-amber-600">-iest</strong>.<br><em>e.g., happy &rarr; happier &rarr; happiest</em></span>
+                        </li>
+                        <li class="p-2.5 rounded-xl bg-emerald-50 dark:bg-emerald-950/40 border border-emerald-100 dark:border-emerald-900 flex items-start gap-2">
+                            <span class="font-bold text-emerald-600">3.</span>
+                            <span><strong>2+ Syllables (long):</strong> Use <strong class="text-emerald-600">more</strong> / <strong class="text-emerald-600">most</strong>.<br><em>e.g., more famous, most famous</em></span>
+                        </li>
+                        <li class="p-2.5 rounded-xl bg-purple-50 dark:bg-purple-950/40 border border-purple-100 dark:border-purple-900 flex items-start gap-2">
+                            <span class="font-bold text-purple-600">4.</span>
+                            <span><strong>Irregular Specials:</strong> Good &rarr; better &rarr; best | Bad &rarr; worse &rarr; worst.</span>
+                        </li>
+                    </ul>
+                </div>
+
+                <!-- DYSLEXIA CONFUSABLES CHECKER -->
+                <div class="card-bg p-5 rounded-3xl border shadow-sm space-y-3">
+                    <h3 class="font-bold text-sm flex items-center gap-2 text-rose-600 dark:text-rose-400">
+                        <i class="fa-solid fa-triangle-exclamation"></i> Common Dyslexia Trap Words
+                    </h3>
+                    <div class="text-xs space-y-2">
+                        <div class="p-2 bg-rose-50 dark:bg-rose-950/30 rounded-lg border border-rose-200 dark:border-rose-900">
+                            <div class="font-bold text-rose-700 dark:text-rose-300">"Than" vs "Then"</div>
+                            <div class="opacity-80">Use <strong>THAN</strong> for comparison: <em>bigger <strong>than</strong> me</em>. (TH<span class="text-rose-600 font-bold">A</span>N = Comp<span class="text-rose-600 font-bold">a</span>rison).</div>
+                        </div>
+                        <div class="p-2 bg-rose-50 dark:bg-rose-950/30 rounded-lg border border-rose-200 dark:border-rose-900">
+                            <div class="font-bold text-rose-700 dark:text-rose-300">Double Comparatives Error</div>
+                            <div class="opacity-80">Never say <s>more bigger</s> or <s>most tallest</s>! Choose <strong>either</strong> -er OR more.</div>
+                        </div>
+                    </div>
+                </div>
+
+            </div>
+        </div>
+
+    </main>
+
+    <script>
+        // GLOBAL APP STATE
+        let currentLevel = 'A1';
+        let currentMode = 'theory';
+        let currentPracticeCat = 'gapFill';
+        let speechSpeed = 0.9;
+        let isRulerActive = false;
+        let flashcardIndex = 0;
+        let userScores = { A1: 0, A2: 0, B1: 0, B2: 0, C1: 0 };
+
+        // DATA: Complete Grammar Curriculum & Real-Life Exercises from A1 to C1
+        const grammarData = {
+            A1: {
+                title: "A1 Level: Short Adjectives & Basic Rules",
+                summary: "Learn the foundational rules for 1-syllable adjectives, -y endings, and basic comparison using -er and -est.",
+                rules: [
+                    {
+                        name: "Rule 1: Short Words (1 Syllable)",
+                        formula: "Adjective + -er (Comparative) | Adjective + -est (Superlative)",
+                        explanation: "When a word is short (1 beat/syllable), we add <strong>-er</strong> to compare two things, and <strong>-est</strong> to show the maximum.",
+                        examples: [
+                            { adj: "tall", syl: "tall", comp: "taller", super: "the tallest", sentence: "Liam is taller than Alex." },
+                            { adj: "fast", syl: "fast", comp: "faster", super: "the fastest", sentence: "Cheetahs are faster than horses." },
+                            { adj: "small", syl: "small", comp: "smaller", super: "the smallest", sentence: "A mouse is smaller than a cat." }
+                        ]
+                    },
+                    {
+                        name: "Rule 2: Words Ending in -y (2 Syllables)",
+                        formula: "Change -y to -ier | Change -y to -iest",
+                        explanation: "If a two-syllable adjective ends with <strong>-y</strong>, replace the <strong>-y</strong> with <strong>-ier</strong> or <strong>-iest</strong>.",
+                        examples: [
+                            { adj: "happy", syl: "hap · py", comp: "happier", super: "the happiest", sentence: "She is happier today than yesterday." },
+                            { adj: "easy", syl: "ea · sy", comp: "easier", super: "the easiest", sentence: "This math test is easier than the last one." },
+                            { adj: "busy", syl: "bus · y", comp: "busier", super: "the busiest", sentence: "Mondays are busier than Fridays." }
+                        ]
+                    },
+                    {
+                        name: "Rule 3: Basic Irregulars (Must Memorize)",
+                        formula: "good -> better -> best | bad -> worse -> worst",
+                        explanation: "Some words don't follow regular rules. Their forms change completely!",
+                        examples: [
+                            { adj: "good", syl: "good", comp: "better", super: "the best", sentence: "Fresh fruit is better for health than candy." },
+                            { adj: "bad", syl: "bad", comp: "worse", super: "the worst", sentence: "Rain is worse for camping than cold weather." }
+                        ]
+                    }
+                ],
+                practice: {
+                    gapFill: [
+                        {
+                            context: "🛒 Shopping Choice",
+                            prompt: "This red jacket costs $20 and the blue one costs $50. The red jacket is _____ (cheap) than the blue one.",
+                            answers: ["cheaper"],
+                            hint: "Short word (1 syllable): Add -er.",
+                            audio: "This red jacket costs 20 dollars and the blue one costs 50 dollars. The red jacket is cheaper than the blue one."
+                        },
+                        {
+                            context: "☀️ Weather Forecast",
+                            prompt: "Madrid is 35°C today and London is 20°C. Madrid is _____ (hot) than London.",
+                            answers: ["hotter"],
+                            hint: "CVC rule: Double the last consonant ('t') before adding -er.",
+                            audio: "Madrid is 35 degrees today and London is 20 degrees. Madrid is hotter than London."
+                        },
+                        {
+                            context: "🏠 Apartment Hunting",
+                            prompt: "Flat A has 3 rooms, but Flat B has 1 room. Flat A is _____ (big) than Flat B.",
+                            answers: ["bigger"],
+                            hint: "Double the 'g' -> bigger.",
+                            audio: "Flat A has 3 rooms, but Flat B has 1 room. Flat A is bigger than Flat B."
+                        },
+                        {
+                            context: "📱 Device Upgrade",
+                            prompt: "My old phone battery was terrible, but my new battery is much _____ (good).",
+                            answers: ["better"],
+                            hint: "Irregular adjective: good -> better.",
+                            audio: "My old phone battery was terrible, but my new battery is much better."
+                        }
+                    ],
+                    errorCorrection: [
+                        {
+                            context: "📩 Text Message from a Friend",
+                            text: "Hey! Take the train today. The bus is *more slow* than usual because of roadwork.",
+                            incorrectPart: "more slow",
+                            correctAnswer: "slower",
+                            explanation: "'Slow' is a 1-syllable adjective. We add '-er' (slower), NOT 'more slow'.",
+                            audio: "Take the train today. The bus is slower than usual because of roadwork."
+                        },
+                        {
+                            context: "⭐ Restaurant Review",
+                            text: "The pizza at Mario's is the *goodest* pizza in town!",
+                            incorrectPart: "goodest",
+                            correctAnswer: "best",
+                            explanation: "'Good' is irregular! Good -> Better -> The Best.",
+                            audio: "The pizza at Mario's is the best pizza in town!"
+                        },
+                        {
+                            context: "✈️ Vacation Email",
+                            text: "I am feeling *happyer* here at the beach than at work!",
+                            incorrectPart: "happyer",
+                            correctAnswer: "happier",
+                            explanation: "Words ending in '-y' change '-y' to '-ier' (happier).",
+                            audio: "I am feeling happier here at the beach than at work!"
+                        }
+                    ],
+                    useOfEnglish: [
+                        {
+                            context: "📏 Comparing Heights",
+                            original: "Paul is 1.80m tall. Mark is 1.75m tall.",
+                            keyword: "TALLER",
+                            prompt: "Paul is _____ Mark.",
+                            answers: ["taller than"],
+                            hint: "Combine adjective + '-er' + 'than'.",
+                            audio: "Paul is taller than Mark."
+                        },
+                        {
+                            context: "🚗 Driving Speed",
+                            original: "Cars move at 100 km/h. Bicycles move at 20 km/h.",
+                            keyword: "FASTER",
+                            prompt: "Cars are _____ bicycles.",
+                            answers: ["faster than"],
+                            hint: "fast + -er + than.",
+                            audio: "Cars are faster than bicycles."
+                        }
+                    ]
+                },
+                flashcards: [
+                    { base: "fast", comp: "faster", super: "the fastest", sentence: "A plane is faster than a train." },
+                    { base: "heavy", comp: "heavier", super: "the heaviest", sentence: "Lead is heavier than wood." },
+                    { base: "good", comp: "better", super: "the best", sentence: "Her mark was better than mine." },
+                    { base: "cold", comp: "colder", super: "the coldest", sentence: "Winter is colder than summer." }
+                ]
+            },
+            A2: {
+                title: "A2 Level: Long Adjectives & Equality (As... As)",
+                summary: "Learn how to compare longer adjectives (2+ syllables) using MORE/MOST and how to express equality using AS... AS.",
+                rules: [
+                    {
+                        name: "Rule 1: Long Adjectives (2+ Syllables)",
+                        formula: "more + Adjective | the most + Adjective",
+                        explanation: "Do NOT add -er or -est to long words! Use <strong>more</strong> for comparatives and <strong>the most</strong> for superlatives.",
+                        examples: [
+                            { adj: "famous", syl: "fa · mous", comp: "more famous", super: "the most famous", sentence: "Paris is more famous than my hometown." },
+                            { adj: "beautiful", syl: "beau · ti · ful", comp: "more beautiful", super: "the most beautiful", sentence: "The sunset is more beautiful than the storm." },
+                            { adj: "expensive", syl: "ex · pen · sive", comp: "more expensive", super: "the most expensive", sentence: "Gold is more expensive than silver." }
+                        ]
+                    },
+                    {
+                        name: "Rule 2: Equality with 'As ... As'",
+                        formula: "as + Base Adjective + as | not as + Base Adjective + as",
+                        explanation: "Use <strong>as ... as</strong> when two things are equal. Use <strong>not as ... as</strong> when one is less.",
+                        examples: [
+                            { adj: "tall", syl: "tall", comp: "as tall as", super: "not as tall as", sentence: "Mark is as tall as his father." },
+                            { adj: "fast", syl: "fast", comp: "not as fast as", super: "not as fast as", sentence: "A bicycle is not as fast as a motorcycle." }
+                        ]
+                    }
+                ],
+                practice: {
+                    gapFill: [
+                        {
+                            context: "📚 Film vs Book Review",
+                            prompt: "In my opinion, the book was _____ (interesting) than the movie.",
+                            answers: ["more interesting"],
+                            hint: "3 syllables (in-ter-est-ing): Use 'more'.",
+                            audio: "In my opinion, the book was more interesting than the movie."
+                        },
+                        {
+                            context: "💍 Jewelry Store",
+                            prompt: "Silver rings are valuable, but gold is _____ (expensive) than silver.",
+                            answers: ["more expensive"],
+                            hint: "ex-pen-sive (3 syllables) -> use 'more'.",
+                            audio: "Silver rings are valuable, but gold is more expensive than silver."
+                        },
+                        {
+                            context: "💼 Job Search",
+                            prompt: "My new job is _____ (challenging) as my previous one.",
+                            answers: ["as challenging"],
+                            hint: "Equality rule: as + adjective + as.",
+                            audio: "My new job is as challenging as my previous one."
+                        }
+                    ],
+                    errorCorrection: [
+                        {
+                            context: "🛎️ Hotel Review Feedback",
+                            text: "The hotel was nice, but our room was *more quiet than* expected.",
+                            incorrectPart: "more quiet than",
+                            correctAnswer: "quieter than",
+                            explanation: "For short 2-syllable adjectives ending in quiet/easy, use '-er' (quieter), or 'as quiet as'.",
+                            audio: "The hotel was nice, but our room was quieter than expected."
+                        },
+                        {
+                            context: "💬 Group Chat Advice",
+                            text: "Learning English is *more easy than* learning Japanese.",
+                            incorrectPart: "more easy than",
+                            correctAnswer: "easier than",
+                            explanation: "Words ending in '-y' change '-y' to '-ier' -> easier than.",
+                            audio: "Learning English is easier than learning Japanese."
+                        }
+                    ],
+                    useOfEnglish: [
+                        {
+                            context: "💻 Price Comparison",
+                            original: "Laptop A costs $600. Laptop B costs $600 too.",
+                            keyword: "EXPENSIVE",
+                            prompt: "Laptop A is _____ Laptop B.",
+                            answers: ["as expensive as"],
+                            hint: "Use 'as + base adjective + as' for equal items.",
+                            audio: "Laptop A is as expensive as Laptop B."
+                        },
+                        {
+                            context: "🏆 Sports Result",
+                            original: "Team X scored 3 goals. Team Y scored 1 goal.",
+                            keyword: "SUCCESSFUL",
+                            prompt: "Team X was _____ Team Y.",
+                            answers: ["more successful than"],
+                            hint: "3 syllables: 'more successful than'.",
+                            audio: "Team X was more successful than Team Y."
+                        }
+                    ]
+                },
+                flashcards: [
+                    { base: "popular", comp: "more popular", super: "the most popular", sentence: "Soccer is more popular than cricket here." },
+                    { base: "careful", comp: "more careful", super: "the most careful", sentence: "She is the most careful driver." },
+                    { base: "difficult", comp: "more difficult", super: "the most difficult", sentence: "Chinese is more difficult than Spanish for me." }
+                ]
+            },
+            B1: {
+                title: "B1 Level: Modifiers of Degree & Progressive Changes",
+                summary: "Express exact differences using modifiers like 'much', 'far', 'slightly', 'a bit' and progressive 'better and better'.",
+                rules: [
+                    {
+                        name: "Rule 1: Modifying Comparatives (Degree)",
+                        formula: "much / far / way + Comparative OR a bit / slightly + Comparative",
+                        explanation: "Show HOW MUCH difference exists using degree modifiers before the comparative word.",
+                        examples: [
+                            { adj: "big (huge diff)", syl: "big", comp: "much bigger / far bigger", super: "by far the biggest", sentence: "Canada is much bigger than Italy." },
+                            { adj: "cheap (small diff)", syl: "cheap", comp: "slightly cheaper / a bit cheaper", super: "the cheapest", sentence: "Apples are slightly cheaper than peaches." }
+                        ]
+                    },
+                    {
+                        name: "Rule 2: Progressive Comparatives (Continuous Change)",
+                        formula: "Comparative + and + Comparative",
+                        explanation: "Use double comparatives joined by <strong>and</strong> to show that something is continuously increasing.",
+                        examples: [
+                            { adj: "hot", syl: "hot", comp: "hotter and hotter", super: "N/A", sentence: "The weather is getting hotter and hotter every summer." },
+                            { adj: "expensive", syl: "ex · pen · sive", comp: "more and more expensive", super: "N/A", sentence: "Housing is becoming more and more expensive." }
+                        ]
+                    }
+                ],
+                practice: {
+                    gapFill: [
+                        {
+                            context: "🚆 Travel Options",
+                            prompt: "Taking the express train is _____ (far / fast) than taking the local bus.",
+                            answers: ["far faster", "much faster"],
+                            hint: "Combine degree modifier 'far' or 'much' with comparative 'faster'.",
+                            audio: "Taking the express train is far faster than taking the local bus."
+                        },
+                        {
+                            context: "📈 Career Progress",
+                            prompt: "With continuous practice, her spoken English is getting _____ (good / continuous).",
+                            answers: ["better and better"],
+                            hint: "Progressive change for 'good': better and better.",
+                            audio: "With continuous practice, her spoken English is getting better and better."
+                        },
+                        {
+                            context: "🏙️ Real Estate Trend",
+                            prompt: "Rent in major tech cities is becoming _____ (more / expensive / progressive).",
+                            answers: ["more and more expensive"],
+                            hint: "Progressive change for long adjectives: more and more + adjective.",
+                            audio: "Rent in major tech cities is becoming more and more expensive."
+                        }
+                    ],
+                    errorCorrection: [
+                        {
+                            context: "📊 Monthly Work Report",
+                            text: "Our monthly productivity is getting *more better and more better*.",
+                            incorrectPart: "more better and more better",
+                            correctAnswer: "better and better",
+                            explanation: "Never combine 'more' with '-er'! 'Better and better' is correct.",
+                            audio: "Our monthly productivity is getting better and better."
+                        },
+                        {
+                            context: "💬 Travel Tip",
+                            text: "Flying by plane is *much more cheap* if you book two months early.",
+                            incorrectPart: "much more cheap",
+                            correctAnswer: "much cheaper",
+                            explanation: "'Cheap' is a 1-syllable word. Use 'much cheaper', NOT 'much more cheap'.",
+                            audio: "Flying by plane is much cheaper if you book two months early."
+                        }
+                    ],
+                    useOfEnglish: [
+                        {
+                            context: "📉 Cost Reduction",
+                            original: "Plan B costs $1,000. Plan A costs $10,000.",
+                            keyword: "CHEAPER",
+                            prompt: "Plan B is _____ Plan A.",
+                            answers: ["much cheaper than", "far cheaper than"],
+                            hint: "Use 'much' or 'far' + 'cheaper than' for a huge price difference.",
+                            audio: "Plan B is much cheaper than Plan A."
+                        },
+                        {
+                            context: "📈 Traffic Increase",
+                            original: "Traffic increases every single morning.",
+                            keyword: "WORSE",
+                            prompt: "Morning traffic is getting _____.",
+                            answers: ["worse and worse"],
+                            hint: "Progressive change for 'bad' -> worse and worse.",
+                            audio: "Morning traffic is getting worse and worse."
+                        }
+                    ]
+                },
+                flashcards: [
+                    { base: "far", comp: "much further", super: "by far the furthest", sentence: "He ran much further than anyone else." },
+                    { base: "hard", comp: "harder and harder", super: "N/A", sentence: "The test became harder and harder." }
+                ]
+            },
+            B2: {
+                title: "B2 Level: Emphatic Superlatives & Proportional Comparison",
+                summary: "Master structures like 'By far the...', 'easily the...', 'one of the most...', and 'all the more'.",
+                rules: [
+                    {
+                        name: "Rule 1: Emphatic Superlatives",
+                        formula: "by far the / easily the + Superlative",
+                        explanation: "To emphasize that something is overwhelmingly #1 without competition, use <strong>by far the</strong> or <strong>easily the</strong>.",
+                        examples: [
+                            { adj: "important", syl: "im · por · tant", comp: "more important", super: "by far the most important", sentence: "Health is by far the most important asset." },
+                            { adj: "clever", syl: "clev · er", comp: "cleverer", super: "easily the cleverest", sentence: "She is easily the cleverest engineer in the firm." }
+                        ]
+                    },
+                    {
+                        name: "Rule 2: One of the + Superlative + Plural Noun",
+                        formula: "one of the + Superlative + Plural Noun",
+                        explanation: "Common mistake trap! The noun that follows must ALWAYS be plural.",
+                        examples: [
+                            { adj: "tall", syl: "tall", comp: "taller", super: "one of the tallest buildings", sentence: "The Burj Khalifa is one of the tallest buildings in the world." }
+                        ]
+                    }
+                ],
+                practice: {
+                    gapFill: [
+                        {
+                            context: "🏢 Corporate Pitch",
+                            prompt: "This new software is _____ (easily / effective) tool we have implemented this year.",
+                            answers: ["easily the most effective"],
+                            hint: "Emphatic: 'easily the most' + adjective.",
+                            audio: "This new software is easily the most effective tool we have implemented this year."
+                        },
+                        {
+                            context: "🌍 Tourism Article",
+                            prompt: "Tokyo is known as one of the _____ (populated / city) in the entire world.",
+                            answers: ["most populated cities"],
+                            hint: "Remember the rule: 'one of the most...' requires a PLURAL noun (cities).",
+                            audio: "Tokyo is known as one of the most populated cities in the entire world."
+                        },
+                        {
+                            context: "🔬 Technology Review",
+                            prompt: "The M3 microchip is _____ (by far / fast) processor on the current market.",
+                            answers: ["by far the fastest"],
+                            hint: "by far + the + superlative (-est).",
+                            audio: "The M3 microchip is by far the fastest processor on the current market."
+                        }
+                    ],
+                    errorCorrection: [
+                        {
+                            context: "📄 Academic Essay Draft",
+                            text: "Solar power is *one of the most clean energy source* available today.",
+                            incorrectPart: "one of the most clean energy source",
+                            correctAnswer: "one of the cleanest energy sources",
+                            explanation: "Two errors fixed: 'clean' takes '-est' (cleanest), and the noun MUST be plural (sources).",
+                            audio: "Solar power is one of the cleanest energy sources available today."
+                        },
+                        {
+                            context: "📰 News Article",
+                            text: "This project was *by far more expensive* than any previous endeavor.",
+                            incorrectPart: "by far more expensive",
+                            correctAnswer: "far more expensive",
+                            explanation: "Use 'far more expensive' for comparative, or 'by far the most expensive' for superlative.",
+                            audio: "This project was far more expensive than any previous endeavor."
+                        }
+                    ],
+                    useOfEnglish: [
+                        {
+                            context: "🏆 Employee Recognition",
+                            original: "No other candidate was as qualified as Maria for the promotion.",
+                            keyword: "EASILY",
+                            prompt: "Maria was _____ candidate for the promotion.",
+                            answers: ["easily the most qualified"],
+                            hint: "Use 'easily the most qualified'.",
+                            audio: "Maria was easily the most qualified candidate for the promotion."
+                        },
+                        {
+                            context: "🏛️ Architectural Fact",
+                            original: "Many buildings in Chicago are tall, and the Willis Tower is in that group.",
+                            keyword: "ONE",
+                            prompt: "The Willis Tower is _____ in Chicago.",
+                            answers: ["one of the tallest buildings"],
+                            hint: "one of the + superlative + plural noun.",
+                            audio: "The Willis Tower is one of the tallest buildings in Chicago."
+                        }
+                    ]
+                },
+                flashcards: [
+                    { base: "complex", comp: "far more complex", super: "by far the most complex", sentence: "Quantum mechanics is by far the most complex topic." }
+                ]
+            },
+            C1: {
+                title: "C1 Level: Advanced Parallel & Inverted Comparatives",
+                summary: "Master C1 structures: 'The + comparative..., the + comparative...', inverted comparatives, 'nothing like as', 'all the + comparative'.",
+                rules: [
+                    {
+                        name: "Rule 1: Double Parallel Increase (The..., the...)",
+                        formula: "The + Comparative + Clause, the + Comparative + Clause",
+                        explanation: "Shows that two changes happen in parallel. One depends directly on the other.",
+                        examples: [
+                            { adj: "more / better", syl: "N/A", comp: "The more you study, the better you perform", super: "N/A", sentence: "The more you practice English, the more confident you become." },
+                            { adj: "sooner / better", syl: "N/A", comp: "The sooner we leave, the earlier we arrive", super: "N/A", sentence: "The sooner we resolve the issue, the better for everyone." }
+                        ]
+                    },
+                    {
+                        name: "Rule 2: 'All the + Comparative' & 'Nothing like as'",
+                        formula: "all the + comparative + for/because | nothing like as + adj + as",
+                        explanation: "<strong>All the more</strong> emphasizes an added reason. <strong>Nothing like as... as</strong> is C1 formal for 'far less'.",
+                        examples: [
+                            { adj: "valuable", syl: "val · u · a · ble", comp: "all the more valuable", super: "N/A", sentence: "His advice was all the more valuable because of his long experience." },
+                            { adj: "difficult", syl: "dif · ffi · cult", comp: "nothing like as difficult as", super: "N/A", sentence: "The C1 exam was nothing like as difficult as I had anticipated." }
+                        ]
+                    },
+                    {
+                        name: "Rule 3: Inverted Comparative Fronting (C1 Literary)",
+                        formula: "Comparative Adjective + Verb + Subject",
+                        explanation: "Fronting comparatives for dramatic emphasis in high-level writing.",
+                        examples: [
+                            { adj: "important", syl: "im · por · tant", comp: "More important still is...", super: "N/A", sentence: "More important still is the need for environmental protection." }
+                        ]
+                    }
+                ],
+                practice: {
+                    gapFill: [
+                        {
+                            context: "📊 Executive Strategy Memo",
+                            prompt: "_____ (more / early) we identify potential risks, _____ (great) our chances of project success.",
+                            answers: ["The earlier ..., the greater", "The earlier, the greater", "the earlier, the greater"],
+                            hint: "Parallel double structure: The + comparative..., the + comparative...",
+                            audio: "The earlier we identify potential risks, the greater our chances of project success."
+                        },
+                        {
+                            context: "🎤 Keynote Speech",
+                            prompt: "Her contribution was made all _____ (impressive / cause) by the fact that she worked independently.",
+                            answers: ["the more impressive"],
+                            hint: "Structure: 'all the more + adjective'.",
+                            audio: "Her contribution was made all the more impressive by the fact that she worked independently."
+                        },
+                        {
+                            context: "⚖️ Policy Appraisal",
+                            prompt: "The new regulatory framework is nothing _____ (like / severe) the initial draft proposed last year.",
+                            answers: ["like as severe as"],
+                            hint: "Advanced C1 formal reduction: 'nothing like as + adjective + as'.",
+                            audio: "The new regulatory framework is nothing like as severe as the initial draft proposed last year."
+                        }
+                    ],
+                    errorCorrection: [
+                        {
+                            context: "📑 Formal Report",
+                            text: "The longer the negotiation dragged on, *more difficult it became* to reach an agreement.",
+                            incorrectPart: "more difficult it became",
+                            correctAnswer: "the more difficult it became",
+                            explanation: "Parallel comparative rule: MUST repeat 'the'! -> 'the longer..., THE more difficult...'",
+                            audio: "The longer the negotiation dragged on, the more difficult it became to reach an agreement."
+                        },
+                        {
+                            context: "🖋️ Literary Review",
+                            text: "More significant still *are the requirement* for transparent peer review.",
+                            incorrectPart: "are the requirement",
+                            correctAnswer: "is the requirement",
+                            explanation: "Agreement check: 'requirement' is singular, so the inverted verb must be 'is', not 'are'.",
+                            audio: "More significant still is the requirement for transparent peer review."
+                        }
+                    ],
+                    useOfEnglish: [
+                        {
+                            context: "🧠 Skill Development",
+                            original: "As you gain more executive experience, decision-making becomes easier.",
+                            keyword: "MORE",
+                            prompt: "_____ experience you gain, the easier decision-making becomes.",
+                            answers: ["The more executive", "The more"],
+                            hint: "Start with 'The more...'",
+                            audio: "The more executive experience you gain, the easier decision-making becomes."
+                        },
+                        {
+                            context: "📉 Risk Assessment",
+                            original: "Option B is far less risky than Option A.",
+                            keyword: "NOTHING",
+                            prompt: "Option B is _____ Option A.",
+                            answers: ["nothing like as risky as"],
+                            hint: "Use 'nothing like as + adjective + as'.",
+                            audio: "Option B is nothing like as risky as Option A."
+                        }
+                    ]
+                },
+                flashcards: [
+                    { base: "great", comp: "all the greater", super: "N/A", sentence: "The relief was all the greater after the news." },
+                    { base: "demanding", comp: "nothing like as demanding as", super: "N/A", sentence: "Task A was nothing like as demanding as Task B." }
+                ]
+            }
+        };
+
+        // SWITCH PRACTICE CATEGORY (Fill in Blank / Text Correction / Use of English)
+        function switchPracticeCategory(cat) {
+            currentPracticeCat = cat;
+            renderPracticeView(grammarData[currentLevel].practice);
+        }
+
+        // RENDER PRACTICE VIEW WITH REAL-LIFE EXERCISES
+        function renderPracticeView(practiceObj) {
+            const container = document.getElementById('view-practice');
+            if (!practiceObj) return;
+
+            // Ensure compatibility if legacy array or new structured object
+            const isStructured = !Array.isArray(practiceObj);
+            const gapItems = isStructured ? (practiceObj.gapFill || []) : practiceObj;
+            const errorItems = isStructured ? (practiceObj.errorCorrection || []) : [];
+            const uoeItems = isStructured ? (practiceObj.useOfEnglish || []) : [];
+
+            container.innerHTML = `
+                <div class="card-bg p-6 rounded-3xl border shadow-sm space-y-4">
+                    <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+                        <div>
+                            <h3 class="font-bold text-xl text-blue-700 dark:text-blue-400">
+                                <i class="fa-solid fa-pen-ruler mr-2"></i>Level ${currentLevel} Practical Exercises
+                            </h3>
+                            <p class="text-xs opacity-80">
+                                Practice real-life comparative & superlative situations with audio support and visual dyslexia guides.
+                            </p>
+                        </div>
+                        <div class="px-3 py-1.5 rounded-2xl bg-amber-100 dark:bg-amber-950/60 text-amber-900 dark:text-amber-200 text-xs font-bold shrink-0 self-start sm:self-auto">
+                            <i class="fa-solid fa-trophy text-amber-500 mr-1"></i> Level Score: <span id="score-val">${userScores[currentLevel]}</span> pts
+                        </div>
+                    </div>
+
+                    <!-- Category Sub-Tabs -->
+                    <div class="flex flex-wrap items-center gap-2 pt-2 border-t border-slate-200 dark:border-slate-800">
+                        <button onclick="switchPracticeCategory('gapFill')" 
+                                class="px-3.5 py-2 rounded-xl font-bold text-xs transition-all flex items-center gap-1.5 ${currentPracticeCat === 'gapFill' ? 'bg-blue-600 text-white shadow-md' : 'bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-300 hover:bg-slate-200'}">
+                            <i class="fa-solid fa-[#fa-file-signature]"></i> 1. Fill in the Blank (${gapItems.length})
+                        </button>
+                        <button onclick="switchPracticeCategory('errorCorrection')" 
+                                class="px-3.5 py-2 rounded-xl font-bold text-xs transition-all flex items-center gap-1.5 ${currentPracticeCat === 'errorCorrection' ? 'bg-blue-600 text-white shadow-md' : 'bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-300 hover:bg-slate-200'}">
+                            <i class="fa-solid fa-triangle-exclamation"></i> 2. Text Correction (${errorItems.length})
+                        </button>
+                        <button onclick="switchPracticeCategory('useOfEnglish')" 
+                                class="px-3.5 py-2 rounded-xl font-bold text-xs transition-all flex items-center gap-1.5 ${currentPracticeCat === 'useOfEnglish' ? 'bg-blue-600 text-white shadow-md' : 'bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-300 hover:bg-slate-200'}">
+                            <i class="fa-solid fa-repeat"></i> 3. Use of English (${uoeItems.length})
+                        </button>
+                    </div>
+                </div>
+            `;
+
+            // RENDER SELECTED CATEGORY ITEMS
+            if (currentPracticeCat === 'gapFill') {
+                renderGapFillSection(container, gapItems);
+            } else if (currentPracticeCat === 'errorCorrection') {
+                renderErrorCorrectionSection(container, errorItems);
+            } else if (currentPracticeCat === 'useOfEnglish') {
+                renderUseOfEnglishSection(container, uoeItems);
+            }
+        }
+
+        // 1. GAP FILL EXERCISES
+        function renderGapFillSection(container, items) {
+            if (!items.length) {
+                container.innerHTML += `<div class="p-4 text-center text-xs opacity-60">No fill-in-the-blank items for this level.</div>`;
+                return;
+            }
+
+            items.forEach((item, idx) => {
+                const itemCard = document.createElement('div');
+                itemCard.className = "card-bg p-5 rounded-3xl border shadow-sm space-y-3";
+                itemCard.innerHTML = `
+                    <div class="flex items-center justify-between">
+                        <span class="px-2.5 py-1 rounded-lg bg-blue-100 dark:bg-blue-900/40 text-blue-800 dark:text-blue-300 font-bold text-xs">
+                            ${item.context || 'Real-Life Scenario'}
+                        </span>
+                        <button onclick="speakText('${item.audio ? item.audio.replace(/'/g, "\\'") : item.prompt.replace(/_____/g, 'blank')}')" class="audio-btn text-blue-600 hover:text-blue-800 text-xs font-bold flex items-center gap-1">
+                            <i class="fa-solid fa-volume-high"></i> Listen
+                        </button>
+                    </div>
+
+                    <p class="font-bold text-base leading-relaxed">${item.prompt}</p>
+
+                    <div class="flex flex-wrap items-center gap-2 pt-1">
+                        <input type="text" id="gap-input-${idx}" placeholder="Type answer..." 
+                               class="p-2.5 rounded-xl border border-slate-300 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 text-sm font-bold w-full sm:w-72 focus:outline-none">
+                        <button onclick="checkGapAnswer(${idx}, ${JSON.stringify(item.answers).replace(/"/g, '&quot;')}, '${(item.audio || '').replace(/'/g, "\\'")}')" class="px-4 py-2.5 bg-blue-600 hover:bg-blue-700 text-white rounded-xl text-xs font-bold shadow-sm">
+                            Check Answer
+                        </button>
+                        <button onclick="toggleHint('gap-hint-${idx}')" class="px-3 py-2.5 bg-amber-100 text-amber-800 dark:bg-amber-900/40 dark:text-amber-300 rounded-xl text-xs font-bold">
+                            <i class="fa-solid fa-lightbulb mr-1"></i> Hint
+                        </button>
+                    </div>
+
+                    <div id="gap-hint-${idx}" class="hidden p-3 rounded-xl bg-amber-50 dark:bg-amber-950/40 border border-amber-200 dark:border-amber-900 text-xs text-amber-900 dark:text-amber-200">
+                        💡 <strong>Dyslexia Grammar Clue:</strong> ${item.hint}
+                    </div>
+
+                    <div id="gap-feedback-${idx}" class="hidden p-3 rounded-xl text-xs font-bold"></div>
+                `;
+                container.appendChild(itemCard);
+            });
+        }
+
+        function checkGapAnswer(idx, correctAnswers, audioSentence) {
+            const input = document.getElementById(`gap-input-${idx}`).value.trim().toLowerCase();
+            const feedback = document.getElementById(`gap-feedback-${idx}`);
+            feedback.classList.remove('hidden', 'bg-emerald-100', 'text-emerald-800', 'bg-rose-100', 'text-rose-800', 'dark:bg-emerald-950/60', 'dark:text-emerald-200', 'dark:bg-rose-950/60', 'dark:text-rose-200');
+
+            const isCorrect = correctAnswers.some(ans => input === ans.toLowerCase());
+
+            if (isCorrect) {
+                userScores[currentLevel] += 10;
+                document.getElementById('score-val').innerText = userScores[currentLevel];
+                feedback.classList.add('bg-emerald-100', 'text-emerald-800', 'dark:bg-emerald-950/60', 'dark:text-emerald-200');
+                feedback.innerHTML = `<i class="fa-solid fa-circle-check mr-1.5 text-lg"></i> Correct! (+10 pts) <br><span class="italic font-normal">"${audioSentence}"</span>`;
+                if(audioSentence) speakText(audioSentence);
+            } else {
+                feedback.classList.add('bg-rose-100', 'text-rose-800', 'dark:bg-rose-950/60', 'dark:text-rose-200');
+                feedback.innerHTML = `<i class="fa-solid fa-circle-xmark mr-1.5 text-lg"></i> Try again! Expected answer: <strong>${correctAnswers[0]}</strong>`;
+            }
+        }
+
+        // 2. TEXT CORRECTION EXERCISES
+        function renderErrorCorrectionSection(container, items) {
+            if (!items.length) {
+                container.innerHTML += `<div class="p-4 text-center text-xs opacity-60">No text correction items for this level.</div>`;
+                return;
+            }
+
+            items.forEach((item, idx) => {
+                const itemCard = document.createElement('div');
+                itemCard.className = "card-bg p-5 rounded-3xl border shadow-sm space-y-3";
+                
+                // Highlight the mistake in the display
+                const highlightedText = item.text.replace(`*${item.incorrectPart}*`, `<mark class="bg-rose-200 dark:bg-rose-900/80 text-rose-900 dark:text-rose-100 px-1.5 py-0.5 rounded font-bold">${item.incorrectPart}</mark>`);
+
+                itemCard.innerHTML = `
+                    <div class="flex items-center justify-between">
+                        <span class="px-2.5 py-1 rounded-lg bg-rose-100 dark:bg-rose-900/40 text-rose-800 dark:text-rose-300 font-bold text-xs">
+                            <i class="fa-solid fa-bug mr-1"></i> ${item.context || 'Spot & Fix the Trap'}
+                        </span>
+                        <button onclick="speakText('${item.text.replace(/\*/g, '').replace(/'/g, "\\'")}')" class="audio-btn text-blue-600 hover:text-blue-800 text-xs font-bold flex items-center gap-1">
+                            <i class="fa-solid fa-volume-high"></i> Listen Text
+                        </button>
+                    </div>
+
+                    <div class="p-3 bg-slate-100 dark:bg-slate-800 rounded-2xl text-sm font-medium leading-relaxed">
+                        ${highlightedText}
+                    </div>
+
+                    <p class="text-xs text-slate-500 font-bold">Fix the highlighted mistake (<span class="text-rose-600">${item.incorrectPart}</span>):</p>
+
+                    <div class="flex flex-wrap items-center gap-2">
+                        <input type="text" id="corr-input-${idx}" placeholder="Type correct form..." 
+                               class="p-2.5 rounded-xl border border-slate-300 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 text-sm font-bold w-full sm:w-72 focus:outline-none">
+                        <button onclick="checkCorrectionAnswer(${idx}, '${item.correctAnswer.replace(/'/g, "\\'")}', '${item.explanation.replace(/'/g, "\\'")}', '${item.audio.replace(/'/g, "\\'")}')" 
+                                class="px-4 py-2.5 bg-blue-600 hover:bg-blue-700 text-white rounded-xl text-xs font-bold shadow-sm">
+                            Correct Text
+                        </button>
+                    </div>
+
+                    <div id="corr-feedback-${idx}" class="hidden p-3 rounded-xl text-xs font-bold"></div>
+                `;
+                container.appendChild(itemCard);
+            });
+        }
+
+        function checkCorrectionAnswer(idx, correctAnswer, explanation, audioSentence) {
+            const input = document.getElementById(`corr-input-${idx}`).value.trim().toLowerCase();
+            const feedback = document.getElementById(`corr-feedback-${idx}`);
+            feedback.classList.remove('hidden', 'bg-emerald-100', 'text-emerald-800', 'bg-rose-100', 'text-rose-800', 'dark:bg-emerald-950/60', 'dark:text-emerald-200', 'dark:bg-rose-950/60', 'dark:text-rose-200');
+
+            if (input === correctAnswer.toLowerCase()) {
+                userScores[currentLevel] += 15;
+                document.getElementById('score-val').innerText = userScores[currentLevel];
+                feedback.classList.add('bg-emerald-100', 'text-emerald-800', 'dark:bg-emerald-950/60', 'dark:text-emerald-200');
+                feedback.innerHTML = `<i class="fa-solid fa-circle-check mr-1.5 text-lg"></i> Perfect Correction! (+15 pts)<br>📌 <em>${explanation}</em>`;
+                if(audioSentence) speakText(audioSentence);
+            } else {
+                feedback.classList.add('bg-rose-100', 'text-rose-800', 'dark:bg-rose-950/60', 'dark:text-rose-200');
+                feedback.innerHTML = `<i class="fa-solid fa-circle-xmark mr-1.5 text-lg"></i> Not quite. Correct form: <strong>${correctAnswer}</strong><br>📌 <em>${explanation}</em>`;
+            }
+        }
+
+        // 3. USE OF ENGLISH / SENTENCE TRANSFORMATIONS
+        function renderUseOfEnglishSection(container, items) {
+            if (!items.length) {
+                container.innerHTML += `<div class="p-4 text-center text-xs opacity-60">No Use of English items for this level.</div>`;
+                return;
+            }
+
+            items.forEach((item, idx) => {
+                const itemCard = document.createElement('div');
+                itemCard.className = "card-bg p-5 rounded-3xl border shadow-sm space-y-3";
+                itemCard.innerHTML = `
+                    <div class="flex items-center justify-between">
+                        <span class="px-2.5 py-1 rounded-lg bg-purple-100 dark:bg-purple-900/40 text-purple-800 dark:text-purple-300 font-bold text-xs">
+                            <i class="fa-solid fa-repeat mr-1"></i> Sentence Transformation (${item.context || 'Real Life'})
+                        </span>
+                        <button onclick="speakText('${item.original.replace(/'/g, "\\'")}')" class="audio-btn text-blue-600 hover:text-blue-800 text-xs font-bold flex items-center gap-1">
+                            <i class="fa-solid fa-volume-high"></i> Listen Original
+                        </button>
+                    </div>
+
+                    <div class="p-3 bg-purple-50 dark:bg-purple-950/30 border border-purple-200 dark:border-purple-900 rounded-2xl text-sm">
+                        <span class="text-xs text-purple-600 dark:text-purple-400 font-bold block">ORIGINAL SENTENCE:</span>
+                        <span class="font-bold">"${item.original}"</span>
+                    </div>
+
+                    <div class="text-xs">
+                        Complete second sentence using keyword: <span class="px-2 py-0.5 rounded bg-amber-100 dark:bg-amber-900/60 text-amber-900 dark:text-amber-200 font-extrabold uppercase">${item.keyword}</span>
+                    </div>
+
+                    <p class="font-bold text-sm leading-relaxed">${item.prompt}</p>
+
+                    <div class="flex flex-wrap items-center gap-2">
+                        <input type="text" id="uoe-input-${idx}" placeholder="Type transformation..." 
+                               class="p-2.5 rounded-xl border border-slate-300 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 text-sm font-bold w-full sm:w-72 focus:outline-none">
+                        <button onclick="checkTransformationAnswer(${idx}, ${JSON.stringify(item.answers).replace(/"/g, '&quot;')}, '${item.audio.replace(/'/g, "\\'")}')" 
+                                class="px-4 py-2.5 bg-blue-600 hover:bg-blue-700 text-white rounded-xl text-xs font-bold shadow-sm">
+                            Check Sentence
+                        </button>
+                        <button onclick="toggleHint('uoe-hint-${idx}')" class="px-3 py-2.5 bg-amber-100 text-amber-800 dark:bg-amber-900/40 dark:text-amber-300 rounded-xl text-xs font-bold">
+                            <i class="fa-solid fa-lightbulb mr-1"></i> Hint
+                        </button>
+                    </div>
+
+                    <div id="uoe-hint-${idx}" class="hidden p-3 rounded-xl bg-amber-50 dark:bg-amber-950/40 border border-amber-200 dark:border-amber-900 text-xs text-amber-900 dark:text-amber-200">
+                        💡 <strong>Transformation Hint:</strong> ${item.hint}
+                    </div>
+
+                    <div id="uoe-feedback-${idx}" class="hidden p-3 rounded-xl text-xs font-bold"></div>
+                `;
+                container.appendChild(itemCard);
+            });
+        }
+
+        function checkTransformationAnswer(idx, correctAnswers, audioSentence) {
+            const input = document.getElementById(`uoe-input-${idx}`).value.trim().toLowerCase();
+            const feedback = document.getElementById(`uoe-feedback-${idx}`);
+            feedback.classList.remove('hidden', 'bg-emerald-100', 'text-emerald-800', 'bg-rose-100', 'text-rose-800', 'dark:bg-emerald-950/60', 'dark:text-emerald-200', 'dark:bg-rose-950/60', 'dark:text-rose-200');
+
+            const isCorrect = correctAnswers.some(ans => input === ans.toLowerCase());
+
+            if (isCorrect) {
+                userScores[currentLevel] += 20;
+                document.getElementById('score-val').innerText = userScores[currentLevel];
+                feedback.classList.add('bg-emerald-100', 'text-emerald-800', 'dark:bg-emerald-950/60', 'dark:text-emerald-200');
+                feedback.innerHTML = `<i class="fa-solid fa-circle-check mr-1.5 text-lg"></i> Excellent Transformation! (+20 pts)<br><span class="italic font-normal">"${audioSentence}"</span>`;
+                if(audioSentence) speakText(audioSentence);
+            } else {
+                feedback.classList.add('bg-rose-100', 'text-rose-800', 'dark:bg-rose-950/60', 'dark:text-rose-200');
+                feedback.innerHTML = `<i class="fa-solid fa-circle-xmark mr-1.5 text-lg"></i> Almost! Expected phrasing: <strong>${correctAnswers[0]}</strong>`;
+            }
+        }
+
+        function toggleHint(hintId) {
+            const hint = document.getElementById(hintId);
+            if (hint) hint.classList.toggle('hidden');
+        }
+
+        // INITIALIZE APP
+        window.addEventListener('DOMContentLoaded', () => {
+            renderLevel('A1');
+            setupReadingRuler();
+        });
+
+        // SWITCH LEVEL (A1 - C1)
+        function switchLevel(levelKey) {
+            currentLevel = levelKey;
+
+            // Update Tab active styling
+            document.querySelectorAll('.level-tab').forEach(tab => {
+                tab.classList.remove('bg-blue-600', 'text-white', 'border-blue-600', 'shadow-md');
+                tab.classList.add('card-bg', 'border-slate-200');
+            });
+
+            const activeTab = document.getElementById(`tab-${levelKey}`);
+            if(activeTab) {
+                activeTab.classList.remove('card-bg', 'border-slate-200');
+                activeTab.classList.add('bg-blue-600', 'text-white', 'border-blue-600', 'shadow-md');
+            }
+
+            document.getElementById('level-badge').innerText = `Level ${levelKey} Active`;
+
+            renderLevel(levelKey);
+        }
+
+        // RENDER CURRENT LEVEL DATA
+        function renderLevel(levelKey) {
+            const data = grammarData[levelKey];
+            if(!data) return;
+
+            // Render Theory View
+            const theoryContainer = document.getElementById('view-theory');
+            theoryContainer.innerHTML = `
+                <div class="card-bg p-6 rounded-3xl border shadow-sm space-y-3">
+                    <h2 class="text-xl font-bold text-blue-700 dark:text-blue-400">${data.title}</h2>
+                    <p class="text-sm opacity-90">${data.summary}</p>
+                </div>
+            `;
+
+            data.rules.forEach((rule, idx) => {
+                const ruleCard = document.createElement('div');
+                ruleCard.className = "card-bg p-6 rounded-3xl border shadow-sm space-y-4";
+                
+                let examplesHTML = rule.examples.map(ex => `
+                    <div class="p-3.5 rounded-2xl bg-slate-50 dark:bg-slate-800/80 border border-slate-200 dark:border-slate-700 flex flex-col md:flex-row md:items-center justify-between gap-3 text-sm">
+                        <div class="space-y-1">
+                            <div class="flex items-center gap-2">
+                                <span class="font-bold text-base text-blue-600 dark:text-blue-400">${ex.adj}</span>
+                                <span class="text-xs opacity-75">(${ex.syl})</span>
+                                <i class="fa-solid fa-arrow-right text-xs opacity-40"></i>
+                                <span class="font-bold text-emerald-600 dark:text-emerald-400">${ex.comp}</span>
+                                <i class="fa-solid fa-arrow-right text-xs opacity-40"></i>
+                                <span class="font-bold text-purple-600 dark:text-purple-400">${ex.super}</span>
+                            </div>
+                            <p class="text-xs italic opacity-90">"${ex.sentence}"</p>
+                        </div>
+                        <button onclick="speakText('${ex.sentence.replace(/'/g, "\\'")}')" class="audio-btn px-3 py-1.5 bg-blue-100 dark:bg-blue-900/50 text-blue-700 dark:text-blue-300 rounded-xl text-xs font-bold flex items-center gap-1.5 self-start md:self-auto shrink-0">
+                            <i class="fa-solid fa-volume-high"></i> Listen
+                        </button>
+                    </div>
+                `).join('');
+
+                ruleCard.innerHTML = `
+                    <div class="flex items-center justify-between border-b border-slate-100 dark:border-slate-800 pb-2">
+                        <h3 class="font-bold text-base text-slate-900 dark:text-white">${rule.name}</h3>
+                        <button onclick="speakText('${rule.name}: ${rule.explanation.replace(/<[^>]*>?/gm, '')}')" class="text-xs text-blue-600 hover:underline flex items-center gap-1 font-bold">
+                            <i class="fa-solid fa-circle-play"></i> Read Rule
+                        </button>
+                    </div>
+                    <div class="p-3 bg-amber-50 dark:bg-amber-950/40 border border-amber-200 dark:border-amber-800 rounded-2xl text-xs font-bold text-amber-900 dark:text-amber-200 flex items-center gap-2">
+                        <i class="fa-solid fa-code text-amber-500 text-sm"></i>
+                        <span>Formula: ${rule.formula}</span>
+                    </div>
+                    <p class="text-sm opacity-90">${rule.explanation}</p>
+                    <div class="space-y-2 pt-1">
+                        <span class="text-xs font-bold text-slate-400 uppercase tracking-wider block">Example Sentences:</span>
+                        ${examplesHTML}
+                    </div>
+                `;
+                theoryContainer.appendChild(ruleCard);
+            });
+
+            // Render Practice View
+            renderPracticeView(data.practice);
+
+            // Render Flashcard View
+            renderFlashcardView(data.flashcards);
+        }
+
+        // RENDER FLASHCARD VIEW
+        function renderFlashcardView(flashcards) {
+            flashcardIndex = 0;
+            const container = document.getElementById('view-flashcards');
+            if(!flashcards || flashcards.length === 0) {
+                container.innerHTML = `<p class="text-sm opacity-70">No flashcards available for this level.</p>`;
+                return;
+            }
+
+            container.innerHTML = `
+                <div class="card-bg p-6 rounded-3xl border shadow-sm text-center space-y-6 max-w-xl mx-auto">
+                    <div class="flex items-center justify-between text-xs text-slate-400 font-bold">
+                        <span>AUDIO FLASHCARD</span>
+                        <span id="fc-counter">1 / ${flashcards.length}</span>
+                    </div>
+
+                    <div id="fc-card" class="p-8 rounded-2xl bg-blue-50 dark:bg-blue-950/30 border border-blue-200 dark:border-blue-900 space-y-4">
+                        <div class="text-2xl font-bold text-blue-700 dark:text-blue-300" id="fc-base">${flashcards[0].base}</div>
+                        
+                        <div class="pt-2 border-t border-blue-200 dark:border-blue-800 space-y-2">
+                            <div class="text-base font-bold text-emerald-600 dark:text-emerald-400" id="fc-comp">Comparative: ${flashcards[0].comp}</div>
+                            <div class="text-base font-bold text-purple-600 dark:text-purple-400" id="fc-super">Superlative: ${flashcards[0].super}</div>
+                        </div>
+
+                        <p class="text-xs italic text-slate-600 dark:text-slate-300 pt-2" id="fc-sentence">"${flashcards[0].sentence}"</p>
+                    </div>
+
+                    <div class="flex items-center justify-center gap-3">
+                        <button onclick="prevFlashcard()" class="p-3 bg-slate-200 dark:bg-slate-700 rounded-2xl hover:bg-slate-300">
+                            <i class="fa-solid fa-chevron-left"></i>
+                        </button>
+                        <button onclick="speakCurrentFlashcard()" class="px-5 py-3 bg-blue-600 text-white rounded-2xl font-bold text-sm flex items-center gap-2 shadow-md">
+                            <i class="fa-solid fa-volume-high"></i> Listen Card
+                        </button>
+                        <button onclick="nextFlashcard()" class="p-3 bg-slate-200 dark:bg-slate-700 rounded-2xl hover:bg-slate-300">
+                            <i class="fa-solid fa-chevron-right"></i>
+                        </button>
+                    </div>
+                </div>
+            `;
+        }
+
+        function speakCurrentFlashcard() {
+            const deck = grammarData[currentLevel].flashcards;
+            const item = deck[flashcardIndex];
+            if(item) {
+                speakText(`${item.base}. Comparative: ${item.comp}. Superlative: ${item.super}. Example: ${item.sentence}`);
+            }
+        }
+
+        function nextFlashcard() {
+            const deck = grammarData[currentLevel].flashcards;
+            flashcardIndex = (flashcardIndex + 1) % deck.length;
+            updateFlashcardUI(deck);
+        }
+
+        function prevFlashcard() {
+            const deck = grammarData[currentLevel].flashcards;
+            flashcardIndex = (flashcardIndex - 1 + deck.length) % deck.length;
+            updateFlashcardUI(deck);
+        }
+
+        function updateFlashcardUI(deck) {
+            const item = deck[flashcardIndex];
+            document.getElementById('fc-counter').innerText = `${flashcardIndex + 1} / ${deck.length}`;
+            document.getElementById('fc-base').innerText = item.base;
+            document.getElementById('fc-comp').innerText = `Comparative: ${item.comp}`;
+            document.getElementById('fc-super').innerText = `Superlative: ${item.super}`;
+            document.getElementById('fc-sentence').innerText = `"${item.sentence}"`;
+        }
+
+        // SWITCH MODES (Theory / Practice / Flashcards)
+        function switchMode(mode) {
+            currentMode = mode;
+            ['theory', 'practice', 'flashcards'].forEach(m => {
+                const btn = document.getElementById(`mode-${m}`);
+                const view = document.getElementById(`view-${m}`);
+                if(m === mode) {
+                    btn.className = "px-4 py-2 rounded-xl font-bold bg-blue-100 text-blue-800 dark:bg-blue-900/60 dark:text-blue-200 text-sm";
+                    view.classList.remove('hidden');
+                } else {
+                    btn.className = "px-4 py-2 rounded-xl font-bold text-slate-600 dark:text-slate-400 hover:bg-slate-100 dark:hover:bg-slate-800 text-sm";
+                    view.classList.add('hidden');
+                }
+            });
+        }
+
+        // ADJECTIVE ANALYZER ALGORITHM FOR DYSLEXIA
+        function quickAnalyze(word) {
+            document.getElementById('adjective-input').value = word;
+            analyzeAdjective();
+        }
+
+        function analyzeAdjective() {
+            const word = document.getElementById('adjective-input').value.trim().toLowerCase();
+            const resultBox = document.getElementById('analyzer-result');
+
+            if(!word) {
+                resultBox.innerHTML = `<div class="text-center py-2 text-slate-400">Please type a word!</div>`;
+                return;
+            }
+
+            // Syllable Count & Chunking Logic
+            const syllables = countSyllables(word);
+            const chunked = chunkWord(word);
+
+            let comp = "";
+            let superL = "";
+            let ruleText = "";
+
+            // Special Irregulars
+            if(word === 'good') {
+                comp = 'better'; superL = 'the best';
+                ruleText = 'Special Irregular Word';
+            } else if(word === 'bad') {
+                comp = 'worse'; superL = 'the worst';
+                ruleText = 'Special Irregular Word';
+            } else if(word === 'far') {
+                comp = 'further / farther'; superL = 'the furthest / farthest';
+                ruleText = 'Special Irregular Word';
+            } else if(word.endsWith('y') && syllables <= 2) {
+                comp = word.slice(0, -1) + 'ier';
+                superL = 'the ' + word.slice(0, -1) + 'iest';
+                ruleText = 'Ends in -y -> Replace -y with -ier / -iest';
+            } else if(syllables === 1) {
+                // Short CVC doubling check
+                if(isCVC(word)) {
+                    comp = word + word.slice(-1) + 'er';
+                    superL = 'the ' + word + word.slice(-1) + 'est';
+                    ruleText = '1 Syllable CVC pattern -> Double last consonant + -er / -est';
+                } else {
+                    comp = word + (word.endsWith('e') ? 'r' : 'er');
+                    superL = 'the ' + word + (word.endsWith('e') ? 'st' : 'est');
+                    ruleText = '1 Syllable -> Add -er / -est';
+                }
+            } else {
+                comp = 'more ' + word;
+                superL = 'the most ' + word;
+                ruleText = `${syllables} Syllables (Long word) -> Use MORE / MOST`;
+            }
+
+            // Syllables HTML display with color chunks
+            let sylHTML = chunked.map((s, i) => `<span class="syllable-chunk syl-${(i%4)+1}">${s}</span>`).join(' · ');
+
+            resultBox.innerHTML = `
+                <div class="space-y-3">
+                    <div class="flex items-center justify-between border-b border-slate-200 dark:border-slate-700 pb-2">
+                        <div>
+                            <span class="text-xs text-slate-400 block font-bold">SYLLABLE BREAKDOWN</span>
+                            <div class="text-lg font-bold">${sylHTML}</div>
+                        </div>
+                        <div class="text-right">
+                            <span class="text-xs font-bold text-blue-600 bg-blue-100 dark:bg-blue-900/50 px-2 py-1 rounded-md">${syllables} Syllable${syllables > 1 ? 's' : ''}</span>
+                        </div>
+                    </div>
+
+                    <div class="space-y-1.5 text-xs">
+                        <div class="flex justify-between items-center bg-emerald-50 dark:bg-emerald-950/40 p-2 rounded-lg border border-emerald-200 dark:border-emerald-900">
+                            <span>Comparative: <strong class="text-emerald-700 dark:text-emerald-300">${comp}</strong></span>
+                            <button onclick="speakText('${comp.replace(/'/g, "\\'")}')" class="text-emerald-700"><i class="fa-solid fa-volume-high"></i></button>
+                        </div>
+                        <div class="flex justify-between items-center bg-purple-50 dark:bg-purple-950/40 p-2 rounded-lg border border-purple-200 dark:border-purple-900">
+                            <span>Superlative: <strong class="text-purple-700 dark:text-purple-300">${superL}</strong></span>
+                            <button onclick="speakText('${superL.replace(/'/g, "\\'")}')" class="text-purple-700"><i class="fa-solid fa-volume-high"></i></button>
+                        </div>
+                    </div>
+
+                    <div class="text-[11px] text-slate-500 italic">
+                        📌 Rule: ${ruleText}
+                    </div>
+                </div>
+            `;
+
+            speakText(`${word}. ${syllables} syllable. Comparative: ${comp}. Superlative: ${superL}`);
+        }
+
+        // Syllable Counter Helper
+        function countSyllables(word) {
+            word = word.toLowerCase();
+            if(word.length <= 3) return 1;
+            word = word.replace(/(?:[^laeiouy]es|ed|[^laeiouy]e)$/, '');
+            word = word.replace(/^y/, '');
+            const match = word.match(/[aeiouy]{1,2}/g);
+            return match ? match.length : 1;
+        }
+
+        // Simple Syllable Chunking Helper
+        function chunkWord(word) {
+            if(word.length <= 4) return [word];
+            const count = countSyllables(word);
+            if(count === 1) return [word];
+            
+            const chunkSize = Math.ceil(word.length / count);
+            const chunks = [];
+            for(let i = 0; i < word.length; i += chunkSize) {
+                chunks.push(word.slice(i, i + chunkSize));
+            }
+            return chunks;
+        }
+
+        function isCVC(word) {
+            const vowels = 'aeiou';
+            if(word.length < 3) return false;
+            const c1 = !vowels.includes(word[word.length-3]);
+            const v = vowels.includes(word[word.length-2]);
+            const c2 = !vowels.includes(word[word.length-1]) && word[word.length-1] !== 'w' && word[word.length-1] !== 'x' && word[word.length-1] !== 'y';
+            return c1 && v && c2;
+        }
+
+        // TEXT-TO-SPEECH (TTS) IMPLEMENTATION
+        function speakText(text) {
+            if ('speechSynthesis' in window) {
+                window.speechSynthesis.cancel(); // stop any current speech
+                const utterance = new SpeechSynthesisUtterance(text);
+                utterance.rate = speechSpeed;
+                utterance.lang = 'en-US';
+                window.speechSynthesis.speak(utterance);
+            } else {
+                alert("Speech Synthesis is not supported in this browser.");
+            }
+        }
+
+        function setSpeed(speed) {
+            speechSpeed = speed;
+            speakText(`Speed set to ${speed}x`);
+        }
+
+        // ACCESSIBILITY TOOLBAR CONTROLS
+        function changeFont(fontClass) {
+            const body = document.getElementById('app-body');
+            body.classList.remove('font-lexend', 'font-atkinson', 'font-inter');
+            body.classList.add(fontClass);
+        }
+
+        function setTheme(themeClass) {
+            const body = document.getElementById('app-body');
+            body.classList.remove('theme-cream', 'theme-mint', 'theme-blue', 'theme-peach', 'theme-dark');
+            body.classList.add(themeClass);
+
+            if(themeClass === 'theme-dark') {
+                document.documentElement.classList.add('dark');
+            } else {
+                document.documentElement.classList.remove('dark');
+            }
+        }
+
+        function toggleSpacing() {
+            const body = document.getElementById('app-body');
+            const btnText = document.getElementById('spacing-btn-text');
+
+            if(body.classList.contains('spacing-wide')) {
+                body.classList.remove('spacing-wide');
+                body.classList.add('spacing-wider');
+                btnText.innerText = "Extra Wide";
+            } else if(body.classList.contains('spacing-wider')) {
+                body.classList.remove('spacing-wider');
+                body.classList.add('spacing-normal');
+                btnText.innerText = "Normal Spacing";
+            } else {
+                body.classList.remove('spacing-normal');
+                body.classList.add('spacing-wide');
+                btnText.innerText = "Wide Spacing";
+            }
+        }
+
+        // READING RULER GUIDE
+        function toggleRuler() {
+            isRulerActive = !isRulerActive;
+            const ruler = document.getElementById('reading-ruler');
+            const status = document.getElementById('ruler-status');
+
+            if(isRulerActive) {
+                ruler.style.display = 'block';
+                status.innerText = "ON";
+            } else {
+                ruler.style.display = 'none';
+                status.innerText = "OFF";
+            }
+        }
+
+        function setupReadingRuler() {
+            const ruler = document.getElementById('reading-ruler');
+            window.addEventListener('mousemove', (e) => {
+                if(isRulerActive) {
+                    ruler.style.top = `${e.clientY - 24}px`;
+                }
+            });
+
+            window.addEventListener('touchmove', (e) => {
+                if(isRulerActive && e.touches.length > 0) {
+                    ruler.style.top = `${e.touches[0].clientY - 24}px`;
+                }
+            });
+        }
+    </script>
+</body>
+</html>
