@@ -220,7 +220,7 @@
 
                 <!-- Mode Switcher (Theory vs Interactive Practice vs Games) -->
                 <div class="flex items-center justify-between border-b border-slate-200 dark:border-slate-800 pb-2">
-                    <div class="flex items-center gap-2">
+                    <div class="flex flex-wrap items-center gap-2">
                         <button onclick="switchMode('theory')" id="mode-theory" class="px-4 py-2 rounded-xl font-bold bg-blue-100 text-blue-800 dark:bg-blue-900/60 dark:text-blue-200 text-sm">
                             <i class="fa-solid fa-book-open mr-1.5"></i> Grammar Rules
                         </button>
@@ -230,9 +230,12 @@
                         <button onclick="switchMode('flashcards')" id="mode-flashcards" class="px-4 py-2 rounded-xl font-bold text-slate-600 dark:text-slate-400 hover:bg-slate-100 dark:hover:bg-slate-800 text-sm">
                             <i class="fa-solid fa-cards-blank mr-1.5"></i> Audio Flashcards
                         </button>
+                        <button onclick="switchMode('game')" id="mode-game" class="px-4 py-2 rounded-xl font-bold text-slate-600 dark:text-slate-400 hover:bg-slate-100 dark:hover:bg-slate-800 text-sm">
+                            <i class="fa-solid fa-gamepad mr-1.5 text-indigo-500"></i> Comparative Quest Game
+                        </button>
                     </div>
 
-                    <span id="level-badge" class="px-3 py-1 bg-amber-100 text-amber-800 dark:bg-amber-900/50 dark:text-amber-200 text-xs font-bold rounded-full">
+                    <span id="level-badge" class="px-3 py-1 bg-amber-100 text-amber-800 dark:bg-amber-900/50 dark:text-amber-200 text-xs font-bold rounded-full hidden sm:inline-block">
                         Level A1 Active
                     </span>
                 </div>
@@ -250,6 +253,11 @@
                 <!-- VIEW 3: FLASHCARDS -->
                 <div id="view-flashcards" class="hidden space-y-6">
                     <!-- Flashcard deck injected here -->
+                </div>
+
+                <!-- VIEW 4: COMPARATIVE QUEST GAME -->
+                <div id="view-game" class="hidden space-y-6">
+                    <!-- Dynamic game stages injected here -->
                 </div>
 
             </div>
@@ -349,514 +357,1105 @@
     </main>
 
     <script>
-        // GLOBAL APP STATE
+        // GLOBAL STATE VARIABLES
         let currentLevel = 'A1';
-        let currentMode = 'theory';
         let currentPracticeCat = 'gapFill';
+        let currentMode = 'theory';
+        let userScores = { A1: 0, A2: 0, B1: 0, B2: 0, C1: 0 };
+        let flashcardIndex = 0;
         let speechSpeed = 0.9;
         let isRulerActive = false;
-        let flashcardIndex = 0;
-        let userScores = { A1: 0, A2: 0, B1: 0, B2: 0, C1: 0 };
 
-        // DATA: Complete Grammar Curriculum & Real-Life Exercises from A1 to C1
+        function switchPracticeCategory(category) {
+            currentPracticeCat = category;
+            if (grammarData[currentLevel]) {
+                renderPracticeView(grammarData[currentLevel].practice);
+            }
+        }
+
+        function updateChecklistBadge(id, isMet, labelText) {
+            const el = document.getElementById(id);
+            if (!el) return;
+            if (isMet) {
+                el.className = "px-2.5 py-1 rounded-lg bg-emerald-100 dark:bg-emerald-950/80 text-emerald-800 dark:text-emerald-200 font-bold border border-emerald-300 dark:border-emerald-700";
+                el.innerText = `✓ ${labelText}`;
+            } else {
+                el.className = "px-2.5 py-1 rounded-lg bg-slate-200 dark:bg-slate-700 text-slate-600 dark:text-slate-400 font-bold";
+                el.innerText = `⚪ ${labelText}`;
+            }
+        }
+
+        // GRAMMAR DATA FOR LEVELS A1 to C1 - EXPANDED REAL-LIFE EXERCISES
         const grammarData = {
             A1: {
-                title: "A1 Level: Short Adjectives & Basic Rules",
-                summary: "Learn the foundational rules for 1-syllable adjectives, -y endings, and basic comparison using -er and -est.",
+                title: "Level A1: Basic Comparatives & Superlatives",
+                summary: "Learn short 1-syllable adjectives (-er / -est), adjectives ending in -y (-ier / -iest), and basic irregulars (good, bad).",
                 rules: [
                     {
-                        name: "Rule 1: Short Words (1 Syllable)",
-                        formula: "Adjective + -er (Comparative) | Adjective + -est (Superlative)",
-                        explanation: "When a word is short (1 beat/syllable), we add <strong>-er</strong> to compare two things, and <strong>-est</strong> to show the maximum.",
+                        name: "1-Syllable Short Adjectives (-er / -est)",
+                        formula: "Adjective + -er + than | the + Adjective + -est",
+                        explanation: "For short 1-syllable words, add <strong>-er</strong> to compare two items and <strong>-est</strong> with 'the' for three or more.",
                         examples: [
-                            { adj: "tall", syl: "tall", comp: "taller", super: "the tallest", sentence: "Liam is taller than Alex." },
-                            { adj: "fast", syl: "fast", comp: "faster", super: "the fastest", sentence: "Cheetahs are faster than horses." },
-                            { adj: "small", syl: "small", comp: "smaller", super: "the smallest", sentence: "A mouse is smaller than a cat." }
+                            { adj: "tall", syl: "1 syl", comp: "taller", super: "tallest", sentence: "Liam is taller than Noah. Maya is the tallest student in class." },
+                            { adj: "fast", syl: "1 syl", comp: "faster", super: "fastest", sentence: "A car is faster than a bike. The plane is the fastest transport." },
+                            { adj: "big", syl: "1 syl (CVC)", comp: "bigger", super: "biggest", sentence: "An elephant is bigger than a bear. The blue whale is the biggest animal." }
                         ]
                     },
                     {
-                        name: "Rule 2: Words Ending in -y (2 Syllables)",
-                        formula: "Change -y to -ier | Change -y to -iest",
-                        explanation: "If a two-syllable adjective ends with <strong>-y</strong>, replace the <strong>-y</strong> with <strong>-ier</strong> or <strong>-iest</strong>.",
+                        name: "Adjectives Ending in -y (-ier / -iest)",
+                        formula: "Replace -y with -ier + than | the + Replace -y with -iest",
+                        explanation: "When an adjective ends in <strong>-y</strong>, replace the <strong>-y with -i</strong> and add <strong>-er</strong> or <strong>-est</strong>.",
                         examples: [
-                            { adj: "happy", syl: "hap · py", comp: "happier", super: "the happiest", sentence: "She is happier today than yesterday." },
-                            { adj: "easy", syl: "ea · sy", comp: "easier", super: "the easiest", sentence: "This math test is easier than the last one." },
-                            { adj: "busy", syl: "bus · y", comp: "busier", super: "the busiest", sentence: "Mondays are busier than Fridays." }
+                            { adj: "happy", syl: "hap · py", comp: "happier", super: "happiest", sentence: "She is happier today than yesterday. It was the happiest day of her life." },
+                            { adj: "easy", syl: "ea · sy", comp: "easier", super: "easiest", sentence: "English is easier than Chinese. Level 1 is the easiest section." }
                         ]
                     },
                     {
-                        name: "Rule 3: Basic Irregulars (Must Memorize)",
-                        formula: "good -> better -> best | bad -> worse -> worst",
-                        explanation: "Some words don't follow regular rules. Their forms change completely!",
+                        name: "Basic Irregulars: Good & Bad",
+                        formula: "good -> better -> the best | bad -> worse -> the worst",
+                        explanation: "These words do not follow standard patterns. You must memorize their special forms!",
                         examples: [
-                            { adj: "good", syl: "good", comp: "better", super: "the best", sentence: "Fresh fruit is better for health than candy." },
-                            { adj: "bad", syl: "bad", comp: "worse", super: "the worst", sentence: "Rain is worse for camping than cold weather." }
+                            { adj: "good", syl: "1 syl", comp: "better", super: "best", sentence: "Fresh pizza is better than frozen pizza. Homemade cake is the best!" },
+                            { adj: "bad", syl: "1 syl", comp: "worse", super: "worst", sentence: "Rain is worse than cold wind. The traffic today is the worst ever." }
                         ]
                     }
                 ],
+                flashcards: [
+                    { base: "tall", comp: "taller", super: "the tallest", sentence: "He is taller than his brother." },
+                    { base: "happy", comp: "happier", super: "the happiest", sentence: "She is the happiest student in class." },
+                    { base: "good", comp: "better", super: "the best", sentence: "This smartphone is better than that one." },
+                    { base: "small", comp: "smaller", super: "the smallest", sentence: "Ants are smaller than mice." },
+                    { base: "heavy", comp: "heavier", super: "the heaviest", sentence: "This suitcase is heavier than my backpack." }
+                ],
                 practice: {
                     gapFill: [
-                        {
-                            context: "🛒 Shopping Choice",
-                            prompt: "This red jacket costs $20 and the blue one costs $50. The red jacket is _____ (cheap) than the blue one.",
-                            answers: ["cheaper"],
-                            hint: "Short word (1 syllable): Add -er.",
-                            audio: "This red jacket costs 20 dollars and the blue one costs 50 dollars. The red jacket is cheaper than the blue one."
-                        },
-                        {
-                            context: "☀️ Weather Forecast",
-                            prompt: "Madrid is 35°C today and London is 20°C. Madrid is _____ (hot) than London.",
-                            answers: ["hotter"],
-                            hint: "CVC rule: Double the last consonant ('t') before adding -er.",
-                            audio: "Madrid is 35 degrees today and London is 20 degrees. Madrid is hotter than London."
-                        },
-                        {
-                            context: "🏠 Apartment Hunting",
-                            prompt: "Flat A has 3 rooms, but Flat B has 1 room. Flat A is _____ (big) than Flat B.",
-                            answers: ["bigger"],
-                            hint: "Double the 'g' -> bigger.",
-                            audio: "Flat A has 3 rooms, but Flat B has 1 room. Flat A is bigger than Flat B."
-                        },
-                        {
-                            context: "📱 Device Upgrade",
-                            prompt: "My old phone battery was terrible, but my new battery is much _____ (good).",
-                            answers: ["better"],
-                            hint: "Irregular adjective: good -> better.",
-                            audio: "My old phone battery was terrible, but my new battery is much better."
-                        }
+                        { context: "🛒 Supermarket Shopping", prompt: "Apples are _____ (cheap) than strawberries.", answers: ["cheaper"], audio: "Apples are cheaper than strawberries.", hint: "1-syllable word 'cheap'. Add -er." },
+                        { context: "🌤 Weather Forecast", prompt: "Today is _____ (hot) than yesterday.", answers: ["hotter"], audio: "Today is hotter than yesterday.", hint: "1-syllable CVC word 'hot'. Double the 't' + -er." },
+                        { context: "🐶 Pet Choice", prompt: "Dogs are _____ (friendly) than snakes.", answers: ["friendlier"], audio: "Dogs are friendlier than snakes.", hint: "Word ends in -y. Change -y to -ier." },
+                        { context: "🚗 Car & Bike Comparison", prompt: "A sports car is _____ (fast) than a bicycle.", answers: ["faster"], audio: "A sports car is faster than a bicycle.", hint: "1-syllable 'fast'. Add -er." },
+                        { context: "🏡 Housing Choices", prompt: "My new bedroom is _____ (large) than my old one.", answers: ["larger"], audio: "My new bedroom is larger than my old one.", hint: "Ends in -e. Add -r." },
+                        { context: "🏫 School Subjects", prompt: "Math is _____ (hard) than history for me.", answers: ["harder"], audio: "Math is harder than history for me.", hint: "1-syllable 'hard'. Add -er." }
                     ],
                     errorCorrection: [
-                        {
-                            context: "📩 Text Message from a Friend",
-                            text: "Hey! Take the train today. The bus is *more slow* than usual because of roadwork.",
-                            incorrectPart: "more slow",
-                            correctAnswer: "slower",
-                            explanation: "'Slow' is a 1-syllable adjective. We add '-er' (slower), NOT 'more slow'.",
-                            audio: "Take the train today. The bus is slower than usual because of roadwork."
-                        },
-                        {
-                            context: "⭐ Restaurant Review",
-                            text: "The pizza at Mario's is the *goodest* pizza in town!",
-                            incorrectPart: "goodest",
-                            correctAnswer: "best",
-                            explanation: "'Good' is irregular! Good -> Better -> The Best.",
-                            audio: "The pizza at Mario's is the best pizza in town!"
-                        },
-                        {
-                            context: "✈️ Vacation Email",
-                            text: "I am feeling *happyer* here at the beach than at work!",
-                            incorrectPart: "happyer",
-                            correctAnswer: "happier",
-                            explanation: "Words ending in '-y' change '-y' to '-ier' (happier).",
-                            audio: "I am feeling happier here at the beach than at work!"
-                        }
+                        { context: "📱 Chat Message", text: "My new phone is *more fast* than my old phone.", incorrectPart: "more fast", correctAnswer: "faster", explanation: "'fast' has 1 syllable. Use 'faster', not 'more fast'.", audio: "My new phone is faster than my old phone." },
+                        { context: "🏃 Sports Day", text: "Leo is the *goodest* runner in our class.", incorrectPart: "goodest", correctAnswer: "best", explanation: "'good' is irregular. The superlative form is 'the best'.", audio: "Leo is the best runner in our class." },
+                        { context: "🎒 Backpack Weight", text: "My school bag is *heavyer* than yours.", incorrectPart: "heavyer", correctAnswer: "heavier", explanation: "For words ending in -y, change -y to -i before adding -er (heavier).", audio: "My school bag is heavier than yours." },
+                        { context: "🍕 Lunch Order", text: "This pizza is *more cheap than* the burger.", incorrectPart: "more cheap than", correctAnswer: "cheaper than", explanation: "'cheap' is 1-syllable. Use 'cheaper than'.", audio: "This pizza is cheaper than the burger." },
+                        { context: "🐶 Pet Review", text: "My puppy is *the most small* dog in the park.", incorrectPart: "the most small", correctAnswer: "the smallest", explanation: "Use -est for 1-syllable words: 'the smallest'.", audio: "My puppy is the smallest dog in the park." }
                     ],
                     useOfEnglish: [
-                        {
-                            context: "📏 Comparing Heights",
-                            original: "Paul is 1.80m tall. Mark is 1.75m tall.",
-                            keyword: "TALLER",
-                            prompt: "Paul is _____ Mark.",
-                            answers: ["taller than"],
-                            hint: "Combine adjective + '-er' + 'than'.",
-                            audio: "Paul is taller than Mark."
-                        },
-                        {
-                            context: "🚗 Driving Speed",
-                            original: "Cars move at 100 km/h. Bicycles move at 20 km/h.",
-                            keyword: "FASTER",
-                            prompt: "Cars are _____ bicycles.",
-                            answers: ["faster than"],
-                            hint: "fast + -er + than.",
-                            audio: "Cars are faster than bicycles."
-                        }
+                        { context: "🏠 Apartment Rental", original: "Flat A is 800 euros. Flat B is 600 euros.", keyword: "CHEAPER", prompt: "Flat B is _____ Flat A.", answers: ["cheaper than"], hint: "Use comparative form 'cheaper' + 'than'.", audio: "Flat B is cheaper than Flat A." },
+                        { context: "📚 Exam Results", original: "No exam was easier than the English test.", keyword: "EASIEST", prompt: "The English test was _____ exam.", answers: ["the easiest"], hint: "Use superlative form 'the easiest'.", audio: "The English test was the easiest exam." },
+                        { context: "🏃 Running Race", original: "Tom finished in 10s. Sam finished in 12s.", keyword: "FASTER", prompt: "Tom was _____ Sam.", answers: ["faster than"], hint: "Use 'faster' + 'than'.", audio: "Tom was faster than Sam." },
+                        { context: "🍕 Restaurant Rating", original: "Food A is 4 stars. Food B is 2 stars.", keyword: "BETTER", prompt: "Food A is _____ Food B.", answers: ["better than"], hint: "Irregular comparative for 'good': better than.", audio: "Food A is better than Food B." },
+                        { context: "❄️ Winter Weather", original: "Monday was 2 degrees. Tuesday was 5 degrees.", keyword: "COLDER", prompt: "Monday was _____ Tuesday.", answers: ["colder than"], hint: "Use 'colder than'.", audio: "Monday was colder than Tuesday." }
                     ]
-                },
-                flashcards: [
-                    { base: "fast", comp: "faster", super: "the fastest", sentence: "A plane is faster than a train." },
-                    { base: "heavy", comp: "heavier", super: "the heaviest", sentence: "Lead is heavier than wood." },
-                    { base: "good", comp: "better", super: "the best", sentence: "Her mark was better than mine." },
-                    { base: "cold", comp: "colder", super: "the coldest", sentence: "Winter is colder than summer." }
-                ]
+                }
             },
             A2: {
-                title: "A2 Level: Long Adjectives & Equality (As... As)",
-                summary: "Learn how to compare longer adjectives (2+ syllables) using MORE/MOST and how to express equality using AS... AS.",
+                title: "Level A2: Multi-Syllable Adjectives & Equality (as... as)",
+                summary: "Learn 2+ syllable adjectives using MORE and MOST, equality with AS... AS, and LESS / LEAST.",
                 rules: [
                     {
-                        name: "Rule 1: Long Adjectives (2+ Syllables)",
-                        formula: "more + Adjective | the most + Adjective",
-                        explanation: "Do NOT add -er or -est to long words! Use <strong>more</strong> for comparatives and <strong>the most</strong> for superlatives.",
+                        name: "Long Adjectives (2+ Syllables: MORE / MOST)",
+                        formula: "more + Adjective + than | the most + Adjective",
+                        explanation: "For longer words with 2 or more syllables, put <strong>more</strong> before comparative and <strong>the most</strong> before superlative.",
                         examples: [
-                            { adj: "famous", syl: "fa · mous", comp: "more famous", super: "the most famous", sentence: "Paris is more famous than my hometown." },
-                            { adj: "beautiful", syl: "beau · ti · ful", comp: "more beautiful", super: "the most beautiful", sentence: "The sunset is more beautiful than the storm." },
-                            { adj: "expensive", syl: "ex · pen · sive", comp: "more expensive", super: "the most expensive", sentence: "Gold is more expensive than silver." }
+                            { adj: "expensive", syl: "ex · pen · sive", comp: "more expensive", super: "most expensive", sentence: "Gold is more expensive than silver. Diamonds are the most expensive." },
+                            { adj: "modern", syl: "mod · ern", comp: "more modern", super: "most modern", sentence: "The new electric train is more modern than the old bus." }
                         ]
                     },
                     {
-                        name: "Rule 2: Equality with 'As ... As'",
-                        formula: "as + Base Adjective + as | not as + Base Adjective + as",
-                        explanation: "Use <strong>as ... as</strong> when two things are equal. Use <strong>not as ... as</strong> when one is less.",
+                        name: "Equality & Inequality (as... as / not as... as)",
+                        formula: "as + Adjective + as | not as + Adjective + as",
+                        explanation: "Use <strong>as + adjective + as</strong> to show equal qualities, and <strong>not as... as</strong> when one item has less of a quality.",
                         examples: [
-                            { adj: "tall", syl: "tall", comp: "as tall as", super: "not as tall as", sentence: "Mark is as tall as his father." },
-                            { adj: "fast", syl: "fast", comp: "not as fast as", super: "not as fast as", sentence: "A bicycle is not as fast as a motorcycle." }
+                            { adj: "fast", syl: "1 syl", comp: "as fast as", super: "not as fast as", sentence: "Train A is as fast as Train B. A bicycle is not as fast as a car." }
                         ]
                     }
                 ],
+                flashcards: [
+                    { base: "expensive", comp: "more expensive", super: "the most expensive", sentence: "This coat is more expensive than that jacket." },
+                    { base: "famous", comp: "more famous", super: "the most famous", sentence: "She is the most famous actress in town." },
+                    { base: "comfortable", comp: "more comfortable", super: "the most comfortable", sentence: "This sofa is as comfortable as the bed." },
+                    { base: "popular", comp: "more popular", super: "the most popular", sentence: "Football is more popular than golf." }
+                ],
                 practice: {
                     gapFill: [
-                        {
-                            context: "📚 Film vs Book Review",
-                            prompt: "In my opinion, the book was _____ (interesting) than the movie.",
-                            answers: ["more interesting"],
-                            hint: "3 syllables (in-ter-est-ing): Use 'more'.",
-                            audio: "In my opinion, the book was more interesting than the movie."
-                        },
-                        {
-                            context: "💍 Jewelry Store",
-                            prompt: "Silver rings are valuable, but gold is _____ (expensive) than silver.",
-                            answers: ["more expensive"],
-                            hint: "ex-pen-sive (3 syllables) -> use 'more'.",
-                            audio: "Silver rings are valuable, but gold is more expensive than silver."
-                        },
-                        {
-                            context: "💼 Job Search",
-                            prompt: "My new job is _____ (challenging) as my previous one.",
-                            answers: ["as challenging"],
-                            hint: "Equality rule: as + adjective + as.",
-                            audio: "My new job is as challenging as my previous one."
-                        }
+                        { context: "💻 Laptop Store", prompt: "Laptop X is _____ (expensive) than Laptop Y.", answers: ["more expensive"], audio: "Laptop X is more expensive than Laptop Y.", hint: "3-syllable word. Use 'more + adjective'." },
+                        { context: "🚌 Commute Comparison", prompt: "The bus is not _____ (fast) as the metro.", answers: ["as fast"], audio: "The bus is not as fast as the metro.", hint: "Equality structure: not as + adjective + as." },
+                        { context: "🏨 Hotel Selection", prompt: "Hotel Grand is _____ (comfortable) than Hotel Park.", answers: ["more comfortable"], audio: "Hotel Grand is more comfortable than Hotel Park.", hint: "4-syllable word. Use 'more + adjective'." },
+                        { context: "📱 Tech Accessories", prompt: "Wireless earbuds are _____ (convenient) than wired headphones.", answers: ["more convenient"], audio: "Wireless earbuds are more convenient than wired headphones.", hint: "Multi-syllable word. Use 'more convenient'." },
+                        { context: "🍿 Movie Review", prompt: "The sequel was _____ (exciting) than the first film.", answers: ["more exciting"], audio: "The sequel was more exciting than the first film.", hint: "3-syllable word 'exciting'." },
+                        { context: "👕 Shopping Deal", prompt: "This coat is _____ (expensive) item in the store.", answers: ["the most expensive"], audio: "This coat is the most expensive item in the store.", hint: "Superlative form for long adjectives: 'the most expensive'." }
                     ],
                     errorCorrection: [
-                        {
-                            context: "🛎️ Hotel Review Feedback",
-                            text: "The hotel was nice, but our room was *more quiet than* expected.",
-                            incorrectPart: "more quiet than",
-                            correctAnswer: "quieter than",
-                            explanation: "For short 2-syllable adjectives ending in quiet/easy, use '-er' (quieter), or 'as quiet as'.",
-                            audio: "The hotel was nice, but our room was quieter than expected."
-                        },
-                        {
-                            context: "💬 Group Chat Advice",
-                            text: "Learning English is *more easy than* learning Japanese.",
-                            incorrectPart: "more easy than",
-                            correctAnswer: "easier than",
-                            explanation: "Words ending in '-y' change '-y' to '-ier' -> easier than.",
-                            audio: "Learning English is easier than learning Japanese."
-                        }
+                        { context: "🏨 Hotel Review", text: "Hotel Sea View is *more cheap than* Hotel Mountain.", incorrectPart: "more cheap than", correctAnswer: "cheaper than", explanation: "'cheap' is 1 syllable. Use 'cheaper than', not 'more cheap'.", audio: "Hotel Sea View is cheaper than Hotel Mountain." },
+                        { context: "🎬 Movie Rating", text: "This actor is *the most famouser* person on TV.", incorrectPart: "the most famouser", correctAnswer: "the most famous", explanation: "Avoid double superlatives! Use 'the most famous'.", audio: "This actor is the most famous person on TV." },
+                        { context: "📱 Smartphone Specs", text: "Screen A is as *clearer than* Screen B.", incorrectPart: "as clearer than", correctAnswer: "as clear as", explanation: "Equality pattern is 'as + base adjective + as'.", audio: "Screen A is as clear as Screen B." },
+                        { context: "✈️ Airline Service", text: "Flight 1 is *more fast as* Flight 2.", incorrectPart: "more fast as", correctAnswer: "faster than", explanation: "For comparison use 'faster than'.", audio: "Flight 1 is faster than Flight 2." },
+                        { context: "🚗 Rental Cars", text: "Car X is *expensiver than* Car Y.", incorrectPart: "expensiver than", correctAnswer: "more expensive than", explanation: "'expensive' has 3 syllables. Use 'more expensive than'.", audio: "Car X is more expensive than Car Y." }
                     ],
                     useOfEnglish: [
-                        {
-                            context: "💻 Price Comparison",
-                            original: "Laptop A costs $600. Laptop B costs $600 too.",
-                            keyword: "EXPENSIVE",
-                            prompt: "Laptop A is _____ Laptop B.",
-                            answers: ["as expensive as"],
-                            hint: "Use 'as + base adjective + as' for equal items.",
-                            audio: "Laptop A is as expensive as Laptop B."
-                        },
-                        {
-                            context: "🏆 Sports Result",
-                            original: "Team X scored 3 goals. Team Y scored 1 goal.",
-                            keyword: "SUCCESSFUL",
-                            prompt: "Team X was _____ Team Y.",
-                            answers: ["more successful than"],
-                            hint: "3 syllables: 'more successful than'.",
-                            audio: "Team X was more successful than Team Y."
-                        }
+                        { context: "✈️ Travel Booking", original: "Flight A costs $100 and Flight B costs $100.", keyword: "EXPENSIVE", prompt: "Flight A is _____ Flight B.", answers: ["as expensive as"], hint: "Use 'as + expensive + as'.", audio: "Flight A is as expensive as Flight B." },
+                        { context: "🏨 Accommodation", original: "Hotel A is quieter than Hotel B.", keyword: "NOISY", prompt: "Hotel A is not _____ Hotel B.", answers: ["as noisy as"], hint: "Use 'not as noisy as'.", audio: "Hotel A is not as noisy as Hotel B." },
+                        { context: "📱 Smartphone Battery", original: "Phone 1 battery lasts 12 hours. Phone 2 lasts 8 hours.", keyword: "POWERFUL", prompt: "Phone 1 is _____ Phone 2.", answers: ["more powerful than"], hint: "Use 'more powerful than'.", audio: "Phone 1 is more powerful than Phone 2." },
+                        { context: "🍽 Restaurant Popularity", original: "No cafe in town is more popular than Bistro 5.", keyword: "MOST", prompt: "Bistro 5 is _____ cafe in town.", answers: ["the most popular"], hint: "Use superlative 'the most popular'.", audio: "Bistro 5 is the most popular cafe in town." },
+                        { context: "👟 Shoe Comfort", original: "Sneakers are more comfortable than boots.", keyword: "LESS", prompt: "Boots are _____ sneakers.", answers: ["less comfortable than"], hint: "Use 'less comfortable than'.", audio: "Boots are less comfortable than sneakers." }
                     ]
-                },
-                flashcards: [
-                    { base: "popular", comp: "more popular", super: "the most popular", sentence: "Soccer is more popular than cricket here." },
-                    { base: "careful", comp: "more careful", super: "the most careful", sentence: "She is the most careful driver." },
-                    { base: "difficult", comp: "more difficult", super: "the most difficult", sentence: "Chinese is more difficult than Spanish for me." }
-                ]
+                }
             },
             B1: {
-                title: "B1 Level: Modifiers of Degree & Progressive Changes",
-                summary: "Express exact differences using modifiers like 'much', 'far', 'slightly', 'a bit' and progressive 'better and better'.",
+                title: "Level B1: Modifiers of Degree & Progressive Comparatives",
+                summary: "Express precise degree differences using MUCH, FAR, SLIGHTLY, WAY, and progressive comparatives (BETTER AND BETTER).",
                 rules: [
                     {
-                        name: "Rule 1: Modifying Comparatives (Degree)",
-                        formula: "much / far / way + Comparative OR a bit / slightly + Comparative",
-                        explanation: "Show HOW MUCH difference exists using degree modifiers before the comparative word.",
+                        name: "Degree Modifiers (much, far, slightly, way)",
+                        formula: "much / far / slightly + Comparative + than",
+                        explanation: "Use <strong>much</strong> or <strong>far</strong> for large differences, and <strong>slightly</strong> or <strong>a bit</strong> for small differences.",
                         examples: [
-                            { adj: "big (huge diff)", syl: "big", comp: "much bigger / far bigger", super: "by far the biggest", sentence: "Canada is much bigger than Italy." },
-                            { adj: "cheap (small diff)", syl: "cheap", comp: "slightly cheaper / a bit cheaper", super: "the cheapest", sentence: "Apples are slightly cheaper than peaches." }
+                            { adj: "cheaper", syl: "1 syl", comp: "much cheaper", super: "by far the cheapest", sentence: "Taking the train is much cheaper than hiring a private car." },
+                            { adj: "comfortable", syl: "3 syl", comp: "slightly more comfortable", super: "the most comfortable", sentence: "First class seats are slightly more comfortable." }
                         ]
                     },
                     {
-                        name: "Rule 2: Progressive Comparatives (Continuous Change)",
+                        name: "Progressive Comparatives (-er and -er / more and more)",
                         formula: "Comparative + and + Comparative",
-                        explanation: "Use double comparatives joined by <strong>and</strong> to show that something is continuously increasing.",
+                        explanation: "Shows that a quality is continuously increasing or changing over time.",
                         examples: [
-                            { adj: "hot", syl: "hot", comp: "hotter and hotter", super: "N/A", sentence: "The weather is getting hotter and hotter every summer." },
-                            { adj: "expensive", syl: "ex · pen · sive", comp: "more and more expensive", super: "N/A", sentence: "Housing is becoming more and more expensive." }
+                            { adj: "better", syl: "2 syl", comp: "better and better", super: "the very best", sentence: "Her spoken English speech is getting better and better." }
                         ]
                     }
                 ],
+                flashcards: [
+                    { base: "much cheaper", comp: "much cheaper than", super: "far the cheapest", sentence: "Subway is much cheaper than renting a car." },
+                    { base: "better and better", comp: "getting better and better", super: "the best", sentence: "Technology is getting better and better every year." },
+                    { base: "slightly heavier", comp: "slightly heavier than", super: "the heaviest", sentence: "Model B is slightly heavier than Model A." }
+                ],
                 practice: {
                     gapFill: [
-                        {
-                            context: "🚆 Travel Options",
-                            prompt: "Taking the express train is _____ (far / fast) than taking the local bus.",
-                            answers: ["far faster", "much faster"],
-                            hint: "Combine degree modifier 'far' or 'much' with comparative 'faster'.",
-                            audio: "Taking the express train is far faster than taking the local bus."
-                        },
-                        {
-                            context: "📈 Career Progress",
-                            prompt: "With continuous practice, her spoken English is getting _____ (good / continuous).",
-                            answers: ["better and better"],
-                            hint: "Progressive change for 'good': better and better.",
-                            audio: "With continuous practice, her spoken English is getting better and better."
-                        },
-                        {
-                            context: "🏙️ Real Estate Trend",
-                            prompt: "Rent in major tech cities is becoming _____ (more / expensive / progressive).",
-                            answers: ["more and more expensive"],
-                            hint: "Progressive change for long adjectives: more and more + adjective.",
-                            audio: "Rent in major tech cities is becoming more and more expensive."
-                        }
+                        { context: "📊 Sales Performance", prompt: "This month's sales are _____ (much / high) than last month.", answers: ["much higher"], audio: "This month's sales are much higher than last month.", hint: "Modifier 'much' + comparative 'higher'." },
+                        { context: "✈️ Flight Ticket Price", prompt: "Direct flights are _____ (far / expensive) than layovers.", answers: ["far more expensive"], audio: "Direct flights are far more expensive than layovers.", hint: "Modifier 'far' + 'more expensive'." },
+                        { context: "📈 Career Skill Growth", prompt: "Her English pronunciation is getting _____ (better / better) every month.", answers: ["better and better"], audio: "Her English pronunciation is getting better and better every month.", hint: "Progressive comparative pattern: better and better." },
+                        { context: "📱 Software Speed", prompt: "The updated app runs _____ (slightly / fast) than the old version.", answers: ["slightly faster"], audio: "The updated app runs slightly faster than the old version.", hint: "Degree modifier 'slightly' + 'faster'." },
+                        { context: "💼 Job Salary Offer", prompt: "Offer A is _____ (way / good) than Offer B.", answers: ["way better"], audio: "Offer A is way better than Offer B.", hint: "Informal modifier 'way' + irregular 'better'." },
+                        { context: "🏙 Urban Housing", prompt: "Renting in the city center is becoming _____ (more / complex).", answers: ["more and more complex"], audio: "Renting in the city center is becoming more and more complex.", hint: "Progressive double comparative for long words." }
                     ],
                     errorCorrection: [
-                        {
-                            context: "📊 Monthly Work Report",
-                            text: "Our monthly productivity is getting *more better and more better*.",
-                            incorrectPart: "more better and more better",
-                            correctAnswer: "better and better",
-                            explanation: "Never combine 'more' with '-er'! 'Better and better' is correct.",
-                            audio: "Our monthly productivity is getting better and better."
-                        },
-                        {
-                            context: "💬 Travel Tip",
-                            text: "Flying by plane is *much more cheap* if you book two months early.",
-                            incorrectPart: "much more cheap",
-                            correctAnswer: "much cheaper",
-                            explanation: "'Cheap' is a 1-syllable word. Use 'much cheaper', NOT 'much more cheap'.",
-                            audio: "Flying by plane is much cheaper if you book two months early."
-                        }
+                        { context: "📧 Work Email", text: "The new system is *much more easy than* the old one.", incorrectPart: "much more easy than", correctAnswer: "much easier than", explanation: "'easy' ends in -y. Use 'much easier than'.", audio: "The new system is much easier than the old one." },
+                        { context: "📊 Quarterly Report", text: "Production speed is getting *more fast and faster*.", incorrectPart: "more fast and faster", correctAnswer: "faster and faster", explanation: "For short words use progressive '-er and -er' (faster and faster).", audio: "Production speed is getting faster and faster." },
+                        { context: "✈️ Travel Advice", text: "Flying is *far more cheap than* taking bullet train.", incorrectPart: "far more cheap than", correctAnswer: "far cheaper than", explanation: "'cheap' is 1-syllable. Use 'far cheaper than'.", audio: "Flying is far cheaper than taking bullet train." },
+                        { context: "💻 Laptop Specs", text: "Processor X is *slightly more better than* Processor Y.", incorrectPart: "slightly more better than", correctAnswer: "slightly better than", explanation: "Avoid double comparative! Use 'slightly better than'.", audio: "Processor X is slightly better than Processor Y." },
+                        { context: "🏠 House Renovation", text: "The living room feels *much spacious than* before.", incorrectPart: "much spacious than", correctAnswer: "much more spacious than", explanation: "Spacious has 2 syllables. Use 'much more spacious than'.", audio: "The living room feels much more spacious than before." }
                     ],
                     useOfEnglish: [
-                        {
-                            context: "📉 Cost Reduction",
-                            original: "Plan B costs $1,000. Plan A costs $10,000.",
-                            keyword: "CHEAPER",
-                            prompt: "Plan B is _____ Plan A.",
-                            answers: ["much cheaper than", "far cheaper than"],
-                            hint: "Use 'much' or 'far' + 'cheaper than' for a huge price difference.",
-                            audio: "Plan B is much cheaper than Plan A."
-                        },
-                        {
-                            context: "📈 Traffic Increase",
-                            original: "Traffic increases every single morning.",
-                            keyword: "WORSE",
-                            prompt: "Morning traffic is getting _____.",
-                            answers: ["worse and worse"],
-                            hint: "Progressive change for 'bad' -> worse and worse.",
-                            audio: "Morning traffic is getting worse and worse."
-                        }
+                        { context: "📈 Career Growth", original: "Her confidence increases continuously.", keyword: "MORE", prompt: "She is becoming _____ confident every day.", answers: ["more and more"], hint: "Progressive comparative: more and more.", audio: "She is becoming more and more confident every day." },
+                        { context: "✈️ Flight Choice", original: "Flight A is $100. Flight B is $500.", keyword: "FAR", prompt: "Flight B is _____ Flight A.", answers: ["far more expensive than", "far costlier than"], hint: "Use modifier 'far' + comparative + than.", audio: "Flight B is far more expensive than Flight A." },
+                        { context: "💻 Tech Upgrade", original: "App 2 loading time is 1 second faster than App 1.", keyword: "SLIGHTLY", prompt: "App 2 is _____ App 1.", answers: ["slightly faster than"], hint: "Use 'slightly faster than'.", audio: "App 2 is slightly faster than App 1." },
+                        { context: "🏋️ Fitness Routine", original: "His stamina improves week after week.", keyword: "STRONGER", prompt: "He is getting _____ every week.", answers: ["stronger and stronger"], hint: "Use progressive comparative 'stronger and stronger'.", audio: "He is getting stronger and stronger every week." },
+                        { context: "🚗 Electric Car Range", original: "Model S battery range is much greater than Model C.", keyword: "BETTER", prompt: "Model S range is _____ Model C.", answers: ["much better than"], hint: "Use 'much better than'.", audio: "Model S range is much better than Model C." }
                     ]
-                },
-                flashcards: [
-                    { base: "far", comp: "much further", super: "by far the furthest", sentence: "He ran much further than anyone else." },
-                    { base: "hard", comp: "harder and harder", super: "N/A", sentence: "The test became harder and harder." }
-                ]
+                }
             },
             B2: {
-                title: "B2 Level: Emphatic Superlatives & Proportional Comparison",
-                summary: "Master structures like 'By far the...', 'easily the...', 'one of the most...', and 'all the more'.",
+                title: "Level B2: Superlative Emphasis & Proportionate Change",
+                summary: "Master 'by far the most', 'one of the most', and parallel proportions ('The more..., the more...').",
                 rules: [
                     {
-                        name: "Rule 1: Emphatic Superlatives",
-                        formula: "by far the / easily the + Superlative",
-                        explanation: "To emphasize that something is overwhelmingly #1 without competition, use <strong>by far the</strong> or <strong>easily the</strong>.",
+                        name: "Superlative Intensifiers (by far, easily, one of the)",
+                        formula: "by far / easily + the + Superlative | one of the + Superlative + Plural Noun",
+                        explanation: "Emphasize superlative claims in professional reports and academic contexts.",
                         examples: [
-                            { adj: "important", syl: "im · por · tant", comp: "more important", super: "by far the most important", sentence: "Health is by far the most important asset." },
-                            { adj: "clever", syl: "clev · er", comp: "cleverer", super: "easily the cleverest", sentence: "She is easily the cleverest engineer in the firm." }
+                            { adj: "important", syl: "im · por · tant", comp: "more important", super: "by far the most important", sentence: "Security is by far the most important feature in this software." }
                         ]
                     },
                     {
-                        name: "Rule 2: One of the + Superlative + Plural Noun",
-                        formula: "one of the + Superlative + Plural Noun",
-                        explanation: "Common mistake trap! The noun that follows must ALWAYS be plural.",
+                        name: "Parallel Proportion (The [comp]..., the [comp]...)",
+                        formula: "The + Comparative + clause, the + Comparative + clause",
+                        explanation: "Expresses how two changing conditions depend directly on each other.",
                         examples: [
-                            { adj: "tall", syl: "tall", comp: "taller", super: "one of the tallest buildings", sentence: "The Burj Khalifa is one of the tallest buildings in the world." }
+                            { adj: "more", syl: "1 syl", comp: "The more..., the better...", super: "best", sentence: "The earlier you arrive, the better seat you will get." }
                         ]
                     }
                 ],
+                flashcards: [
+                    { base: "by far", comp: "far more", super: "by far the most effective", sentence: "This strategy is by far the most effective solution." },
+                    { base: "one of the most", comp: "more notable", super: "one of the most successful", sentence: "She is one of the most successful managers in our firm." }
+                ],
                 practice: {
                     gapFill: [
-                        {
-                            context: "🏢 Corporate Pitch",
-                            prompt: "This new software is _____ (easily / effective) tool we have implemented this year.",
-                            answers: ["easily the most effective"],
-                            hint: "Emphatic: 'easily the most' + adjective.",
-                            audio: "This new software is easily the most effective tool we have implemented this year."
-                        },
-                        {
-                            context: "🌍 Tourism Article",
-                            prompt: "Tokyo is known as one of the _____ (populated / city) in the entire world.",
-                            answers: ["most populated cities"],
-                            hint: "Remember the rule: 'one of the most...' requires a PLURAL noun (cities).",
-                            audio: "Tokyo is known as one of the most populated cities in the entire world."
-                        },
-                        {
-                            context: "🔬 Technology Review",
-                            prompt: "The M3 microchip is _____ (by far / fast) processor on the current market.",
-                            answers: ["by far the fastest"],
-                            hint: "by far + the + superlative (-est).",
-                            audio: "The M3 microchip is by far the fastest processor on the current market."
-                        }
+                        { context: "🌆 City Guide", prompt: "Tokyo is _____ (easily / large) city in Japan.", answers: ["easily the largest"], audio: "Tokyo is easily the largest city in Japan.", hint: "Intensifier 'easily' + 'the largest'." },
+                        { context: "🌱 Renewable Energy", prompt: "Solar power is _____ (one of the / clean) energy sources available.", answers: ["one of the cleanest"], audio: "Solar power is one of the cleanest energy sources available.", hint: "Formula: one of the + superlative (-est) + plural noun." },
+                        { context: "🏎 Formula 1 Race", prompt: "The harder you push the engine, _____ (fast) the lap time.", answers: ["the faster"], audio: "The harder you push the engine, the faster the lap time.", hint: "Parallel proportion: The [comp]..., the [comp]..." },
+                        { context: "💼 Corporate Strategy", prompt: "Cybersecurity is _____ (by far / critical) investment for banks.", answers: ["by far the most critical"], audio: "Cybersecurity is by far the most critical investment for banks.", hint: "Intensifier 'by far' + 'the most critical'." },
+                        { context: "📊 Economic Report", prompt: "The higher the inflation rate, _____ (difficult) it is to save money.", answers: ["the more difficult"], audio: "The higher the inflation rate, the more difficult it is to save money.", hint: "Parallel proportion: The [comp]..., the [comp]..." },
+                        { context: "📱 Smartphone Tech", prompt: "Brand Z released _____ (easily / innovative) device of the year.", answers: ["easily the most innovative"], audio: "Brand Z released easily the most innovative device of the year.", hint: "Intensifier 'easily' + 'the most innovative'." }
                     ],
                     errorCorrection: [
-                        {
-                            context: "📄 Academic Essay Draft",
-                            text: "Solar power is *one of the most clean energy source* available today.",
-                            incorrectPart: "one of the most clean energy source",
-                            correctAnswer: "one of the cleanest energy sources",
-                            explanation: "Two errors fixed: 'clean' takes '-est' (cleanest), and the noun MUST be plural (sources).",
-                            audio: "Solar power is one of the cleanest energy sources available today."
-                        },
-                        {
-                            context: "📰 News Article",
-                            text: "This project was *by far more expensive* than any previous endeavor.",
-                            incorrectPart: "by far more expensive",
-                            correctAnswer: "far more expensive",
-                            explanation: "Use 'far more expensive' for comparative, or 'by far the most expensive' for superlative.",
-                            audio: "This project was far more expensive than any previous endeavor."
-                        }
+                        { context: "📰 News Report", text: "Solar energy is *one of the most clean energy source*.", incorrectPart: "one of the most clean energy source", correctAnswer: "one of the cleanest energy sources", explanation: "Use 1-syllable superlative 'cleanest' and plural noun 'sources'.", audio: "Solar energy is one of the cleanest energy sources." },
+                        { context: "💼 Team Meeting", text: "The earlier we start the project, *the early we finish*.", incorrectPart: "the early we finish", correctAnswer: "the sooner we finish", explanation: "Parallel proportions require parallel comparative forms (the earlier..., the sooner...).", audio: "The earlier we start the project, the sooner we finish." },
+                        { context: "🏆 Awards Ceremony", text: "She is *by far more qualified candidate* in the company.", incorrectPart: "by far more qualified candidate", correctAnswer: "by far the most qualified candidate", explanation: "Superlative intensifier formula: 'by far the most qualified'.", audio: "She is by far the most qualified candidate in the company." },
+                        { context: "✈️ Travel Review", text: "This airline is *easily the better* option for international flights.", incorrectPart: "easily the better", correctAnswer: "easily the best", explanation: "Use superlative 'the best' with intensifier 'easily'.", audio: "This airline is easily the best option for international flights." },
+                        { context: "📱 Tech Benchmark", text: "Model K is *one of the most fast phone* on the market.", incorrectPart: "one of the most fast phone", correctAnswer: "one of the fastest phones", explanation: "Use 'fastest' for 1-syllable adjective and plural 'phones'.", audio: "Model K is one of the fastest phones on the market." }
                     ],
                     useOfEnglish: [
-                        {
-                            context: "🏆 Employee Recognition",
-                            original: "No other candidate was as qualified as Maria for the promotion.",
-                            keyword: "EASILY",
-                            prompt: "Maria was _____ candidate for the promotion.",
-                            answers: ["easily the most qualified"],
-                            hint: "Use 'easily the most qualified'.",
-                            audio: "Maria was easily the most qualified candidate for the promotion."
-                        },
-                        {
-                            context: "🏛️ Architectural Fact",
-                            original: "Many buildings in Chicago are tall, and the Willis Tower is in that group.",
-                            keyword: "ONE",
-                            prompt: "The Willis Tower is _____ in Chicago.",
-                            answers: ["one of the tallest buildings"],
-                            hint: "one of the + superlative + plural noun.",
-                            audio: "The Willis Tower is one of the tallest buildings in Chicago."
-                        }
+                        { context: "💼 Project Planning", original: "If we start earlier, we finish sooner.", keyword: "SOONER", prompt: "The earlier we start, _____ we finish.", answers: ["the sooner"], hint: "Parallel proportion: The earlier..., the sooner...", audio: "The earlier we start, the sooner we finish." },
+                        { context: "🌆 City Ranking", original: "Paris is without question the most visited city.", keyword: "EASILY", prompt: "Paris is _____ city in Europe.", answers: ["easily the most visited"], hint: "Use 'easily the most visited'.", audio: "Paris is easily the most visited city in Europe." },
+                        { context: "💼 Executive Search", original: "He is among the most experienced managers.", keyword: "ONE", prompt: "He is _____ managers in the company.", answers: ["one of the most experienced"], hint: "Use 'one of the most experienced'.", audio: "He is one of the most experienced managers in the company." },
+                        { context: "📊 Cost Analysis", original: "If software scale increases, cost drops.", keyword: "CHEAPER", prompt: "The larger the scale, _____ the unit cost.", answers: ["the cheaper"], hint: "Parallel proportion: The larger..., the cheaper.", audio: "The larger the scale, the cheaper the unit cost." },
+                        { context: "💻 System Reliability", original: "Database A is significantly more reliable than all others.", keyword: "FAR", prompt: "Database A is by _____ reliable system.", answers: ["far the most"], hint: "Use 'by far the most'.", audio: "Database A is by far the most reliable system." }
                     ]
-                },
-                flashcards: [
-                    { base: "complex", comp: "far more complex", super: "by far the most complex", sentence: "Quantum mechanics is by far the most complex topic." }
-                ]
+                }
             },
             C1: {
-                title: "C1 Level: Advanced Parallel & Inverted Comparatives",
-                summary: "Master C1 structures: 'The + comparative..., the + comparative...', inverted comparatives, 'nothing like as', 'all the + comparative'.",
+                title: "Level C1: Advanced Literary & Inverted Comparatives",
+                summary: "Master advanced literary comparatives: 'all the + comparative', 'nothing like as... as', and inverted structure.",
                 rules: [
                     {
-                        name: "Rule 1: Double Parallel Increase (The..., the...)",
-                        formula: "The + Comparative + Clause, the + Comparative + Clause",
-                        explanation: "Shows that two changes happen in parallel. One depends directly on the other.",
-                        examples: [
-                            { adj: "more / better", syl: "N/A", comp: "The more you study, the better you perform", super: "N/A", sentence: "The more you practice English, the more confident you become." },
-                            { adj: "sooner / better", syl: "N/A", comp: "The sooner we leave, the earlier we arrive", super: "N/A", sentence: "The sooner we resolve the issue, the better for everyone." }
-                        ]
-                    },
-                    {
-                        name: "Rule 2: 'All the + Comparative' & 'Nothing like as'",
+                        name: "Literary & Emphatic Comparatives (all the + comp, nothing like as)",
                         formula: "all the + comparative + for/because | nothing like as + adj + as",
-                        explanation: "<strong>All the more</strong> emphasizes an added reason. <strong>Nothing like as... as</strong> is C1 formal for 'far less'.",
+                        explanation: "High-level structures used in persuasive essays, journalism, and formal debates.",
                         examples: [
-                            { adj: "valuable", syl: "val · u · a · ble", comp: "all the more valuable", super: "N/A", sentence: "His advice was all the more valuable because of his long experience." },
-                            { adj: "difficult", syl: "dif · ffi · cult", comp: "nothing like as difficult as", super: "N/A", sentence: "The C1 exam was nothing like as difficult as I had anticipated." }
-                        ]
-                    },
-                    {
-                        name: "Rule 3: Inverted Comparative Fronting (C1 Literary)",
-                        formula: "Comparative Adjective + Verb + Subject",
-                        explanation: "Fronting comparatives for dramatic emphasis in high-level writing.",
-                        examples: [
-                            { adj: "important", syl: "im · por · tant", comp: "More important still is...", super: "N/A", sentence: "More important still is the need for environmental protection." }
+                            { adj: "valuable", syl: "val · u · a · ble", comp: "all the more valuable", super: "most valuable", sentence: "His advice was all the more valuable because of his decades of experience." }
                         ]
                     }
                 ],
+                flashcards: [
+                    { base: "all the more", comp: "all the more important", super: "supreme importance", sentence: "Her contribution was all the more impressive given the tight deadline." },
+                    { base: "nothing like as", comp: "nothing like as effective", super: "unmatched", sentence: "The alternative solution was nothing like as effective as the original design." }
+                ],
                 practice: {
                     gapFill: [
-                        {
-                            context: "📊 Executive Strategy Memo",
-                            prompt: "_____ (more / early) we identify potential risks, _____ (great) our chances of project success.",
-                            answers: ["The earlier ..., the greater", "The earlier, the greater", "the earlier, the greater"],
-                            hint: "Parallel double structure: The + comparative..., the + comparative...",
-                            audio: "The earlier we identify potential risks, the greater our chances of project success."
-                        },
-                        {
-                            context: "🎤 Keynote Speech",
-                            prompt: "Her contribution was made all _____ (impressive / cause) by the fact that she worked independently.",
-                            answers: ["the more impressive"],
-                            hint: "Structure: 'all the more + adjective'.",
-                            audio: "Her contribution was made all the more impressive by the fact that she worked independently."
-                        },
-                        {
-                            context: "⚖️ Policy Appraisal",
-                            prompt: "The new regulatory framework is nothing _____ (like / severe) the initial draft proposed last year.",
-                            answers: ["like as severe as"],
-                            hint: "Advanced C1 formal reduction: 'nothing like as + adjective + as'.",
-                            audio: "The new regulatory framework is nothing like as severe as the initial draft proposed last year."
-                        }
+                        { context: "🎓 Academic Essay", prompt: "The new evidence makes his theory _____ (all / convincing).", answers: ["all the more convincing"], audio: "The new evidence makes his theory all the more convincing.", hint: "C1 pattern: all the more + adjective." },
+                        { context: "📜 Literary Review", prompt: "The modern remake was _____ (nothing / good) as the 1968 classic.", answers: ["nothing like as good"], audio: "The modern remake was nothing like as good as the 1968 classic.", hint: "C1 emphatic negative: nothing like as + adjective." },
+                        { context: "🏢 Corporate Strategy", prompt: "The second proposal is _____ (nowhere / efficient) as the first plan.", answers: ["nowhere near as"], audio: "The second proposal is nowhere near as efficient as the first plan.", hint: "C1 emphatic comparison: nowhere near as." },
+                        { context: "⚖️ Legal Debate", prompt: "The defendant was _____ (no / responsible) than the witness.", answers: ["no more responsible"], audio: "The defendant was no more responsible than the witness.", hint: "C1 nuanced comparative: no more + adjective + than." },
+                        { context: "📊 Market Analysis", prompt: "His research proved _____ (infinitely / valuable) than expected.", answers: ["infinitely more valuable"], audio: "His research proved infinitely more valuable than expected.", hint: "Advanced intensifier: infinitely more + adjective." },
+                        { context: "🌐 Diplomatic Speech", prompt: "The treaty was _____ (all / vital) in light of recent events.", answers: ["all the more vital"], audio: "The treaty was all the more vital in light of recent events.", hint: "Emphatic literary structure: all the more vital." }
                     ],
                     errorCorrection: [
-                        {
-                            context: "📑 Formal Report",
-                            text: "The longer the negotiation dragged on, *more difficult it became* to reach an agreement.",
-                            incorrectPart: "more difficult it became",
-                            correctAnswer: "the more difficult it became",
-                            explanation: "Parallel comparative rule: MUST repeat 'the'! -> 'the longer..., THE more difficult...'",
-                            audio: "The longer the negotiation dragged on, the more difficult it became to reach an agreement."
-                        },
-                        {
-                            context: "🖋️ Literary Review",
-                            text: "More significant still *are the requirement* for transparent peer review.",
-                            incorrectPart: "are the requirement",
-                            correctAnswer: "is the requirement",
-                            explanation: "Agreement check: 'requirement' is singular, so the inverted verb must be 'is', not 'are'.",
-                            audio: "More significant still is the requirement for transparent peer review."
-                        }
+                        { context: "📜 Editorial Review", text: "The sequel was *nothing as good like* the original film.", incorrectPart: "nothing as good like", correctAnswer: "nothing like as good as", explanation: "The correct C1 emphatic formula is 'nothing like as [adj] as'.", audio: "The sequel was nothing like as good as the original film." },
+                        { context: "🎓 Research Journal", text: "The discovery was *all the more higher valuable* because of its timing.", incorrectPart: "all the more higher valuable", correctAnswer: "all the more valuable", explanation: "Avoid double modifiers! Use 'all the more valuable'.", audio: "The discovery was all the more valuable because of its timing." },
+                        { context: "💼 Financial Audit", text: "The quarterly revenue was *nowhere near cleaner as* reported.", incorrectPart: "nowhere near cleaner as", correctAnswer: "nowhere near as clean as", explanation: "Formula: nowhere near as + BASE adjective + as.", audio: "The quarterly revenue was nowhere near as clean as reported." },
+                        { context: "🏛 Policy Debate", text: "Option B is *infinitely more better than* Option A.", incorrectPart: "infinitely more better than", correctAnswer: "infinitely better than", explanation: "Do not put 'more' before irregular 'better'! Use 'infinitely better than'.", audio: "Option B is infinitely better than Option A." },
+                        { context: "📰 News Column", text: "The candidate is *no more taller suited than* his opponent.", incorrectPart: "no more taller suited than", correctAnswer: "no more suited than", explanation: "Use 'no more suited than'.", audio: "The candidate is no more suited than his opponent." }
                     ],
                     useOfEnglish: [
-                        {
-                            context: "🧠 Skill Development",
-                            original: "As you gain more executive experience, decision-making becomes easier.",
-                            keyword: "MORE",
-                            prompt: "_____ experience you gain, the easier decision-making becomes.",
-                            answers: ["The more executive", "The more"],
-                            hint: "Start with 'The more...'",
-                            audio: "The more executive experience you gain, the easier decision-making becomes."
-                        },
-                        {
-                            context: "📉 Risk Assessment",
-                            original: "Option B is far less risky than Option A.",
-                            keyword: "NOTHING",
-                            prompt: "Option B is _____ Option A.",
-                            answers: ["nothing like as risky as"],
-                            hint: "Use 'nothing like as + adjective + as'.",
-                            audio: "Option B is nothing like as risky as Option A."
-                        }
+                        { context: "🏢 Corporate Strategy", original: "The second proposal is far less efficient than the first.", keyword: "NEARLY", prompt: "The second proposal is _____ efficient as the first.", answers: ["not nearly as", "nowhere near as"], hint: "C1 negative comparison: not nearly as / nowhere near as.", audio: "The second proposal is not nearly as efficient as the first." },
+                        { context: "🎓 Academic Critique", original: "The study became much more relevant after the crisis.", keyword: "ALL", prompt: "The study became _____ relevant after the crisis.", answers: ["all the more"], hint: "C1 literary structure: all the more.", audio: "The study became all the more relevant after the crisis." },
+                        { context: "📜 Film Review", original: "The sequel is vastly inferior to the original masterpiece.", keyword: "NOTHING", prompt: "The sequel is _____ good as the original.", answers: ["nothing like as"], hint: "C1 formula: nothing like as + adj + as.", audio: "The sequel is nothing like as good as the original." },
+                        { context: "🌐 Geopolitical Analysis", original: "When tension grows higher, peace becomes harder to reach.", keyword: "GREATER", prompt: "The _____ the tension, the harder peace becomes.", answers: ["greater"], hint: "Parallel structure: The greater the..., the harder...", audio: "The greater the tension, the harder peace becomes." },
+                        { context: "💡 Tech Innovation", original: "Quantum computing is vastly superior to classic supercomputers.", keyword: "INFINITELY", prompt: "Quantum computing is _____ superior to classic supercomputers.", answers: ["infinitely"], hint: "Advanced degree modifier 'infinitely'.", audio: "Quantum computing is infinitely superior to classic supercomputers." }
                     ]
-                },
-                flashcards: [
-                    { base: "great", comp: "all the greater", super: "N/A", sentence: "The relief was all the greater after the news." },
-                    { base: "demanding", comp: "nothing like as demanding as", super: "N/A", sentence: "Task A was nothing like as demanding as Task B." }
-                ]
+                }
             }
         };
 
-        // SWITCH PRACTICE CATEGORY (Fill in Blank / Text Correction / Use of English)
-        function switchPracticeCategory(cat) {
-            currentPracticeCat = cat;
-            renderPracticeView(grammarData[currentLevel].practice);
+        // GAME STATE & EXPANDED GAME DATA
+        let gameState = {
+            currentStage: 1,
+            xp: 0,
+            streak: 0,
+            badges: [],
+            s2Index: 0,
+            s2SelectedWords: [],
+            s3DocIndex: 0,
+            s4PromptIndex: 0,
+            s5PromptIndex: 0
+        };
+
+        const gameData = {
+            stage1: [
+                { adj: "fast", baseSyl: "fast", targetComp: "faster", targetSuper: "the fastest", options: ["faster", "more fast", "fastest", "the fastest"] },
+                { adj: "happy", baseSyl: "hap · py", targetComp: "happier", targetSuper: "the happiest", options: ["happier", "more happy", "happyer", "the happiest"] },
+                { adj: "expensive", baseSyl: "ex · pen · sive", targetComp: "more expensive", targetSuper: "the most expensive", options: ["expensiver", "more expensive", "the most expensive", "most expensive"] },
+                { adj: "good", baseSyl: "good", targetComp: "better", targetSuper: "the best", options: ["gooder", "better", "best", "the best"] },
+                { adj: "heavy", baseSyl: "hea · vy", targetComp: "heavier", targetSuper: "the heaviest", options: ["heavier", "more heavy", "heaviest", "the heaviest"] },
+                { adj: "comfortable", baseSyl: "com · fort · a · ble", targetComp: "more comfortable", targetSuper: "the most comfortable", options: ["comfortabler", "more comfortable", "most comfortable", "the most comfortable"] },
+                { adj: "dangerous", baseSyl: "dan · ger · ous", targetComp: "more dangerous", targetSuper: "the most dangerous", options: ["more dangerous", "dangerouser", "most dangerous", "the most dangerous"] },
+                { adj: "cheap", baseSyl: "cheap", targetComp: "cheaper", targetSuper: "the cheapest", options: ["cheaper", "more cheap", "cheapest", "the cheapest"] },
+                { adj: "bad", baseSyl: "bad", targetComp: "worse", targetSuper: "the worst", options: ["badder", "worse", "worst", "the worst"] },
+                { adj: "spacious", baseSyl: "spa · cious", targetComp: "more spacious", targetSuper: "the most spacious", options: ["spaciouser", "more spacious", "most spacious", "the most spacious"] }
+            ],
+            stage2: [
+                { context: "🏨 Hotel Booking Email", targetSentence: "Hotel Star is quieter and cheaper than Hotel Sun.", scrambled: ["Hotel", "quieter", "Hotel", "than", "is", "cheaper", "Sun.", "and", "Star"], hint: "Subject1 + is + comp1 + and + comp2 + than + Subject2." },
+                { context: "📱 Tech Specs Comparison", targetSentence: "Model X has a much better camera than Model Y.", scrambled: ["than", "better", "Model", "much", "Model", "camera", "a", "X", "Y.", "has"], hint: "Use degree modifier 'much' before 'better'." },
+                { context: "✈️ Travel Advice Message", targetSentence: "Taking the morning flight is far less stressful.", scrambled: ["far", "flight", "the", "Taking", "is", "stressful.", "morning", "less"], hint: "Use 'far less + adjective'." },
+                { context: "📈 Work Progress Report", targetSentence: "The new strategy is getting better and better every month.", scrambled: ["getting", "and", "The", "better", "every", "new", "better", "strategy", "month.", "is"], hint: "Progressive double comparative: better and better." },
+                { context: "💼 Job Offer Comparison", targetSentence: "Company A offers a much higher salary than Company B.", scrambled: ["Company", "offers", "higher", "a", "than", "much", "salary", "A", "Company", "B."], hint: "Use degree modifier 'much' before 'higher salary'." },
+                { context: "🏡 Rental Apartment Search", targetSentence: "Flat 4 is by far the most spacious apartment in the building.", scrambled: ["spacious", "in", "is", "the", "by", "Flat", "far", "building.", "4", "most", "apartment", "the"], hint: "Superlative intensifier: 'by far the most spacious'." },
+                { context: "🌤 Weather Forecast Analysis", targetSentence: "Tomorrow will be significantly warmer than today.", scrambled: ["than", "be", "significantly", "today.", "Tomorrow", "warmer", "will"], hint: "Modifier 'significantly' + 'warmer than'." },
+                { context: "🚆 Commute Time Report", targetSentence: "The express bullet train is infinitely faster than the bus.", scrambled: ["train", "the", "is", "The", "bullet", "faster", "bus.", "infinitely", "express", "than"], hint: "Modifier 'infinitely' + 'faster than'." }
+            ],
+            stage3: [
+                {
+                    id: "doc-email-fiber",
+                    type: "Email Repair",
+                    title: "✉️ Customer Support Response (Fiber Upgrade)",
+                    body: [
+                        "Dear Customer, thank you for contacting us. Our new Fiber package is ",
+                        { id: "q1", choices: ["much faster than", "more faster than", "as fast than"], correct: "much faster than" },
+                        " the old DSL package. Although it is ",
+                        { id: "q2", choices: ["slightly more expensive", "slightly expensiver", "more slightly expensive"], correct: "slightly more expensive" },
+                        ", it offers ",
+                        { id: "q3", choices: ["by far the best", "the better", "easily the goodest"], correct: "by far the best" },
+                        " connection quality for remote work. Best regards, Support Team."
+                    ]
+                },
+                {
+                    id: "doc-review-laptop",
+                    type: "Product Review",
+                    title: "⭐ Laptop Review: Pro 15 vs Lite 13",
+                    body: [
+                        "I tested both laptops for two weeks. The Pro 15 display is ",
+                        { id: "q1", choices: ["much brighter than", "more bright as", "brighter as"], correct: "much brighter than" },
+                        " the Lite 13. However, the Lite 13 is ",
+                        { id: "q2", choices: ["far lighter and more portable", "more lighter and portable", "far light and portable"], correct: "far lighter and more portable" },
+                        ". Overall, the Pro 15 is ",
+                        { id: "q3", choices: ["easily the most powerful", "easily the powerfullest", "most powerful than"], correct: "easily the most powerful" },
+                        " laptop I have ever reviewed."
+                    ]
+                },
+                {
+                    id: "doc-rental-report",
+                    type: "Housing Report",
+                    title: "🏠 Apartment Rental Comparison",
+                    body: [
+                        "Comparing the two options: Apartment A is ",
+                        { id: "q1", choices: ["substantially larger than", "more larger than", "substantially large than"], correct: "substantially larger than" },
+                        " Apartment B. On the other hand, Apartment B is located in ",
+                        { id: "q2", choices: ["a much quieter neighborhood", "a more quietest area", "a much more quieter zone"], correct: "a much quieter neighborhood" },
+                        " and is ",
+                        { id: "q3", choices: ["one of the cheapest deals", "one of the cheaper deal", "the most cheap deal"], correct: "one of the cheapest deals" },
+                        " in town."
+                    ]
+                },
+                {
+                    id: "doc-travel-policy",
+                    type: "Travel Policy",
+                    title: "✈️ Company Travel Policy Update",
+                    body: [
+                        "For corporate travel, booking train tickets early is ",
+                        { id: "q1", choices: ["far more economical than", "far costlier as", "more economical as"], correct: "far more economical than" },
+                        " last-minute air travel. The earlier employees reserve seats, ",
+                        { id: "q2", choices: ["the lower the overall expenses", "the low expenses", "lower the cost"], correct: "the lower the overall expenses" },
+                        " for the company. Early booking is ",
+                        { id: "q3", choices: ["by far the most effective strategy", "far the effective strategy", "easily more effective"], correct: "by far the most effective strategy" },
+                        " to manage budget limits."
+                    ]
+                },
+                {
+                    id: "doc-tech-article",
+                    type: "Tech Article",
+                    title: "📰 Electric Vehicles vs Gasoline Cars",
+                    body: [
+                        "Modern electric vehicles are becoming ",
+                        { id: "q1", choices: ["more and more popular", "more popularer", "popular and popular"], correct: "more and more popular" },
+                        " worldwide. Charging infrastructure is ",
+                        { id: "q2", choices: ["infinitely better than", "infinitely more better than", "infinitely good as"], correct: "infinitely better than" },
+                        " it was five years ago. Consequently, buying an EV is ",
+                        { id: "q3", choices: ["all the more attractive", "all the most attractive", "more attractive as"], correct: "all the more attractive" },
+                        " for urban drivers."
+                    ]
+                }
+            ],
+            stage4: [
+                {
+                    id: "p1",
+                    title: "📱 Exercise 1: Smartphone Review & Comparison",
+                    prompt: "Write a short 3-sentence review comparing Phone A and Phone B. Use at least 3 comparative/superlative structures (e.g. 'faster than', 'more expensive', 'as good as', 'the best').",
+                    example: "Phone A is much faster than Phone B. However, Phone B is as good as Phone A for taking photos. Overall, Phone A is the best phone for gaming.",
+                    helperChips: ["much faster than", "more expensive than", "as good as", "the best phone", "slightly lighter than"]
+                },
+                {
+                    id: "p2",
+                    title: "✈️ Exercise 2: Email to Boss (Comparing Flight Options)",
+                    prompt: "Write a 3-sentence email to your manager comparing Option 1 (Express Flight) and Option 2 (Night Flight). Use comparative terms like 'much cheaper', 'far more convenient', or 'less stressful'.",
+                    example: "Dear Manager, Option 1 is far more convenient than Option 2 because it arrives earlier. Option 2 is slightly cheaper, but Option 1 is by far the best choice for our schedule.",
+                    helperChips: ["far more convenient than", "slightly cheaper than", "by far the best choice", "less stressful than"]
+                },
+                {
+                    id: "p3",
+                    title: "🏨 Exercise 3: Hotel Accommodation Review",
+                    prompt: "Write a 3-sentence hotel comparison review for your blog. Compare Grand Hotel and Sunset Motel using degree modifiers and superlatives.",
+                    example: "Grand Hotel is much more comfortable than Sunset Motel. Sunset Motel is cheaper, but Grand Hotel offers easily the most impressive breakfast in town.",
+                    helperChips: ["much more comfortable than", "significantly cheaper than", "easily the most impressive", "not as noisy as"]
+                },
+                {
+                    id: "p4",
+                    title: "💼 Exercise 4: Job Offer Analysis Report",
+                    prompt: "Write a 3-sentence report comparing Job Offer X and Job Offer Y. Mention salary, commute time, and overall satisfaction.",
+                    example: "Offer X provides a much higher salary than Offer Y. However, Offer Y commute is slightly shorter. Overall, Offer X is one of the best career moves for me.",
+                    helperChips: ["a much higher salary than", "slightly shorter than", "one of the best career moves", "getting better and better"]
+                }
+            ],
+            stage5: [
+                {
+                    id: "essay1",
+                    title: "✍️ Advanced Essay Upgrade Studio: Remote Work vs Office Work",
+                    prompt: "Upgrade or complete this draft essay by integrating at least 3 advanced C1 comparative structures: 'The [comp]..., the [comp]...', 'all the more [adj]', 'nothing like as [adj] as', or 'easily the most [adj]'.",
+                    initialDraft: "Working from home is getting popular. The more employees work remotely, the more productive they become. Office rents are nothing like as cheap as home setups. Consequently, remote work is all the more valuable for modern companies.",
+                    helperChips: ["The more employees work remotely, the more productive they become.", "nothing like as cheap as", "all the more valuable for modern companies", "by far the most effective model"]
+                },
+                {
+                    id: "essay2",
+                    title: "🌱 Advanced Essay Studio: Renewable vs Fossil Energy",
+                    prompt: "Write or edit a C1 persuasive opinion piece comparing solar power with traditional energy. Use C1 structures like 'all the more vital', 'infinitely superior', and 'the greater..., the higher...'.",
+                    initialDraft: "Transitioning to solar power is essential. The greater the investment in green technology, the higher the environmental benefits. Green energy is infinitely superior to fossil fuels, making international climate agreements all the more vital.",
+                    helperChips: ["The greater the investment, the higher the benefits.", "infinitely superior to fossil fuels", "all the more vital", "nowhere near as polluting as"]
+                },
+                {
+                    id: "essay3",
+                    title: "🏙 Advanced Essay Studio: City Life vs Suburban Living",
+                    prompt: "Compose an advanced C1 essay paragraph contrasting urban living with quiet suburban lifestyle using advanced inversion or literary comparison.",
+                    initialDraft: "Living in a metropolis offers unmatched career opportunities. City life is nothing like as quiet as rural living, yet the access to culture makes urban residency all the more appealing for young professionals.",
+                    helperChips: ["nothing like as quiet as rural living", "all the more appealing for young professionals", "easily the most dynamic choice", "no more complicated than suburban commuting"]
+                }
+            ]
+        };
+
+        function renderGameStudio() {
+            const container = document.getElementById('view-game');
+            if(!container) return;
+
+            // Calculate progress percentage
+            const progressPct = Math.min(100, Math.round((gameState.xp / 300) * 100));
+
+            container.innerHTML = `
+                <!-- GAME HEADER DASHBOARD -->
+                <div class="card-bg p-6 rounded-3xl border shadow-sm space-y-4 bg-gradient-to-r from-indigo-50/50 via-purple-50/30 to-blue-50/50 dark:from-indigo-950/30 dark:to-slate-900">
+                    <div class="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4">
+                        <div class="space-y-1">
+                            <div class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-indigo-100 dark:bg-indigo-900/60 text-indigo-700 dark:text-indigo-300 text-xs font-bold">
+                                <i class="fa-solid fa-gamepad"></i> Progressive Grammar Quest Studio
+                            </div>
+                            <h2 class="text-2xl font-bold text-indigo-900 dark:text-indigo-200">Comparative Quest Game</h2>
+                            <p class="text-xs opacity-80 max-w-xl">
+                                Step-by-step master builder: From word mechanics and scrambled sentences to real emails, reviews, and C1 essays!
+                            </p>
+                        </div>
+
+                        <!-- XP, Streaks & Badges Display -->
+                        <div class="flex flex-wrap items-center gap-2 shrink-0">
+                            <div class="px-3.5 py-2 rounded-2xl bg-amber-100 dark:bg-amber-950/60 text-amber-900 dark:text-amber-200 text-xs font-bold border border-amber-200 dark:border-amber-800">
+                                <i class="fa-solid fa-bolt text-amber-500 mr-1 text-sm"></i> XP: <span id="game-xp">${gameState.xp}</span>
+                            </div>
+                            <div class="px-3.5 py-2 rounded-2xl bg-orange-100 dark:bg-orange-950/60 text-orange-900 dark:text-orange-200 text-xs font-bold border border-orange-200 dark:border-orange-800">
+                                <i class="fa-solid fa-fire text-orange-500 mr-1 text-sm"></i> Streak: <span id="game-streak">${gameState.streak}</span>
+                            </div>
+                            <div class="px-3.5 py-2 rounded-2xl bg-purple-100 dark:bg-purple-950/60 text-purple-900 dark:text-purple-200 text-xs font-bold border border-purple-200 dark:border-purple-800" title="Unlocked Badges">
+                                <i class="fa-solid fa-trophy text-purple-500 mr-1 text-sm"></i> Badges: <span id="game-badges">${gameState.badges.length}/5</span>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Progress Bar -->
+                    <div class="space-y-1">
+                        <div class="flex justify-between text-[11px] font-bold text-indigo-900 dark:text-indigo-200">
+                            <span>Quest Master Progress</span>
+                            <span>${progressPct}% Completed</span>
+                        </div>
+                        <div class="w-full bg-slate-200 dark:bg-slate-700 h-3 rounded-full overflow-hidden">
+                            <div class="bg-gradient-to-r from-blue-500 to-indigo-600 h-full transition-all duration-500" style="width: ${progressPct}%"></div>
+                        </div>
+                    </div>
+
+                    <!-- STAGE STEPPER MAP (1 to 5) -->
+                    <div class="pt-3 border-t border-indigo-100 dark:border-indigo-900/40">
+                        <div class="grid grid-cols-5 gap-1.5 sm:gap-2 text-center">
+                            <button onclick="startStage(1)" class="stage-btn p-2 rounded-xl border-2 font-bold text-xs transition-all ${gameState.currentStage === 1 ? 'bg-indigo-600 text-white border-indigo-600 shadow-md' : 'bg-white dark:bg-slate-800 text-slate-700 dark:text-slate-300 border-slate-200'}">
+                                <span class="block text-[10px] opacity-75">Stage 1</span>
+                                <span class="truncate block">Syllables</span>
+                            </button>
+                            <button onclick="startStage(2)" class="stage-btn p-2 rounded-xl border-2 font-bold text-xs transition-all ${gameState.currentStage === 2 ? 'bg-indigo-600 text-white border-indigo-600 shadow-md' : 'bg-white dark:bg-slate-800 text-slate-700 dark:text-slate-300 border-slate-200'}">
+                                <span class="block text-[10px] opacity-75">Stage 2</span>
+                                <span class="truncate block">Sentences</span>
+                            </button>
+                            <button onclick="startStage(3)" class="stage-btn p-2 rounded-xl border-2 font-bold text-xs transition-all ${gameState.currentStage === 3 ? 'bg-indigo-600 text-white border-indigo-600 shadow-md' : 'bg-white dark:bg-slate-800 text-slate-700 dark:text-slate-300 border-slate-200'}">
+                                <span class="block text-[10px] opacity-75">Stage 3</span>
+                                <span class="truncate block">Docs Repair</span>
+                            </button>
+                            <button onclick="startStage(4)" class="stage-btn p-2 rounded-xl border-2 font-bold text-xs transition-all ${gameState.currentStage === 4 ? 'bg-indigo-600 text-white border-indigo-600 shadow-md' : 'bg-white dark:bg-slate-800 text-slate-700 dark:text-slate-300 border-slate-200'}">
+                                <span class="block text-[10px] opacity-75">Stage 4</span>
+                                <span class="truncate block">Text Creator</span>
+                            </button>
+                            <button onclick="startStage(5)" class="stage-btn p-2 rounded-xl border-2 font-bold text-xs transition-all ${gameState.currentStage === 5 ? 'bg-indigo-600 text-white border-indigo-600 shadow-md' : 'bg-white dark:bg-slate-800 text-slate-700 dark:text-slate-300 border-slate-200'}">
+                                <span class="block text-[10px] opacity-75">Stage 5</span>
+                                <span class="truncate block">C1 Essay</span>
+                            </button>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- STAGE CONTENT AREA -->
+                <div id="game-stage-content" class="space-y-6">
+                    <!-- Stage view injected here -->
+                </div>
+            `;
+
+            startStage(gameState.currentStage);
+        }
+
+        function startStage(stageNum) {
+            gameState.currentStage = stageNum;
+            const content = document.getElementById('game-stage-content');
+            if(!content) return;
+
+            document.querySelectorAll('.stage-btn').forEach((btn, idx) => {
+                if(idx + 1 === stageNum) {
+                    btn.className = "stage-btn p-2 rounded-xl border-2 font-bold text-xs transition-all bg-indigo-600 text-white border-indigo-600 shadow-md";
+                } else {
+                    btn.className = "stage-btn p-2 rounded-xl border-2 font-bold text-xs transition-all bg-white dark:bg-slate-800 text-slate-700 dark:text-slate-300 border-slate-200 hover:border-indigo-300";
+                }
+            });
+
+            if(stageNum === 1) renderStage1(content);
+            else if(stageNum === 2) renderStage2(content);
+            else if(stageNum === 3) renderStage3(content);
+            else if(stageNum === 4) renderStage4(content);
+            else if(stageNum === 5) renderStage5(content);
+        }
+
+        function renderStage1(container) {
+            const items = gameData.stage1;
+            container.innerHTML = `
+                <div class="card-bg p-6 rounded-3xl border shadow-sm space-y-4">
+                    <div class="flex items-center justify-between">
+                        <h3 class="font-bold text-lg text-indigo-700 dark:text-indigo-300">
+                            <i class="fa-solid fa-cubes mr-2"></i>Stage 1: Syllable & Form Builder (${items.length} Adjectives)
+                        </h3>
+                        <span class="text-xs bg-indigo-100 text-indigo-800 dark:bg-indigo-950/60 dark:text-indigo-300 px-2.5 py-1 rounded-full font-bold">Word Mechanics</span>
+                    </div>
+                    <p class="text-xs opacity-80">
+                        Pick the correct comparative and superlative forms for each adjective. Use color syllable hints!
+                    </p>
+                </div>
+            `;
+
+            items.forEach((item, idx) => {
+                const card = document.createElement('div');
+                card.className = "card-bg p-5 rounded-3xl border shadow-sm space-y-3";
+                
+                const sylChunks = item.baseSyl.split('·').map((s, i) => `<span class="syllable-chunk syl-${(i%4)+1}">${s.trim()}</span>`).join(' · ');
+
+                card.innerHTML = `
+                    <div class="flex items-center justify-between border-b border-slate-200 dark:border-slate-800 pb-2">
+                        <div>
+                            <span class="text-xs text-slate-400 font-bold block">ADJECTIVE ${idx + 1}:</span>
+                            <div class="text-lg font-bold text-slate-900 dark:text-white">${sylChunks}</div>
+                        </div>
+                        <button onclick="speakText('${item.adj}')" class="audio-btn px-3 py-1 bg-indigo-100 text-indigo-700 rounded-xl text-xs font-bold">
+                            <i class="fa-solid fa-volume-high mr-1"></i> Listen
+                        </button>
+                    </div>
+
+                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 pt-1">
+                        <div>
+                            <label class="text-xs font-bold text-emerald-600 dark:text-emerald-400 block mb-1">Select Comparative Form:</label>
+                            <select id="s1-comp-${idx}" class="w-full p-2.5 rounded-xl border border-slate-300 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 font-bold text-sm">
+                                <option value="">-- Choose Comparative --</option>
+                                ${item.options.map(opt => `<option value="${opt}">${opt}</option>`).join('')}
+                            </select>
+                        </div>
+
+                        <div>
+                            <label class="text-xs font-bold text-purple-600 dark:text-purple-400 block mb-1">Select Superlative Form:</label>
+                            <select id="s1-super-${idx}" class="w-full p-2.5 rounded-xl border border-slate-300 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 font-bold text-sm">
+                                <option value="">-- Choose Superlative --</option>
+                                ${item.options.map(opt => `<option value="${opt}">${opt}</option>`).join('')}
+                            </select>
+                        </div>
+                    </div>
+
+                    <div class="flex items-center justify-between pt-2">
+                        <button onclick="checkStage1Item(${idx}, '${item.targetComp}', '${item.targetSuper}', '${item.adj}')" class="px-4 py-2 bg-indigo-600 hover:bg-indigo-700 text-white rounded-xl text-xs font-bold shadow-sm">
+                            Submit Forms
+                        </button>
+                        <div id="s1-feedback-${idx}" class="hidden text-xs font-bold"></div>
+                    </div>
+                `;
+                container.appendChild(card);
+            });
+        }
+
+        function checkStage1Item(idx, targetComp, targetSuper, adj) {
+            const compVal = document.getElementById(`s1-comp-${idx}`).value;
+            const superVal = document.getElementById(`s1-super-${idx}`).value;
+            const feedback = document.getElementById(`s1-feedback-${idx}`);
+            feedback.classList.remove('hidden', 'text-emerald-600', 'text-rose-600');
+
+            if(compVal === targetComp && superVal === targetSuper) {
+                gameState.xp += 15;
+                gameState.streak += 1;
+                unlockBadge('Syllable Decoders Badge');
+                updateGameStats();
+                feedback.classList.add('text-emerald-600');
+                feedback.innerHTML = `<i class="fa-solid fa-circle-check mr-1"></i> Perfect! (${targetComp} / ${targetSuper})`;
+                speakText(`${adj}. Comparative: ${targetComp}. Superlative: ${targetSuper}`);
+            } else {
+                feedback.classList.add('text-rose-600');
+                feedback.innerHTML = `<i class="fa-solid fa-circle-xmark mr-1"></i> Correct: ${targetComp} | ${targetSuper}`;
+            }
+        }
+
+        function renderStage2(container) {
+            const item = gameData.stage2[gameState.s2Index];
+            gameState.s2SelectedWords = [];
+
+            container.innerHTML = `
+                <div class="card-bg p-6 rounded-3xl border shadow-sm space-y-4">
+                    <div class="flex items-center justify-between">
+                        <h3 class="font-bold text-lg text-indigo-700 dark:text-indigo-300">
+                            <i class="fa-solid fa-puzzle-piece mr-2"></i>Stage 2: Sentence Architect (Unscramble Chips)
+                        </h3>
+                        <span class="text-xs bg-indigo-100 text-indigo-800 dark:bg-indigo-950/60 dark:text-indigo-300 px-2.5 py-1 rounded-full font-bold">
+                            Sentence ${gameState.s2Index + 1} / ${gameData.stage2.length}
+                        </span>
+                    </div>
+
+                    <div class="p-3 bg-indigo-50 dark:bg-indigo-950/40 rounded-2xl text-xs font-bold text-indigo-900 dark:text-indigo-200">
+                        📌 ${item.context}: Tap word chips in correct order to construct the comparative sentence.
+                    </div>
+
+                    <!-- Target Sentence Drop Slot -->
+                    <div class="p-4 min-h-[70px] rounded-2xl bg-slate-100 dark:bg-slate-800 border-2 border-dashed border-indigo-300 dark:border-indigo-700 flex flex-wrap items-center gap-2" id="s2-target-box">
+                        <span class="text-xs text-slate-400 font-bold" id="s2-placeholder">Tap chips below to assemble sentence...</span>
+                    </div>
+
+                    <!-- Scrambled Chips -->
+                    <div class="space-y-1 pt-2">
+                        <span class="text-xs font-bold text-slate-400 block">Available Word Chips:</span>
+                        <div class="flex flex-wrap gap-2" id="s2-chips-box">
+                            ${item.scrambled.map((w, i) => `
+                                <button onclick="selectS2Word(this, '${w.replace(/'/g, "\\'")}')" class="px-3.5 py-2 rounded-xl bg-white dark:bg-slate-700 border border-slate-300 dark:border-slate-600 font-bold text-sm shadow-xs hover:border-indigo-500 hover:scale-105 transition-all">
+                                    ${w}
+                                </button>
+                            `).join('')}
+                        </div>
+                    </div>
+
+                    <!-- Action Controls -->
+                    <div class="flex flex-wrap items-center justify-between gap-3 pt-3 border-t border-slate-200 dark:border-slate-800">
+                        <div class="flex items-center gap-2">
+                            <button onclick="checkStage2Sentence()" class="px-5 py-2.5 bg-indigo-600 hover:bg-indigo-700 text-white rounded-xl text-xs font-bold shadow-sm">
+                                Check Sentence
+                            </button>
+                            <button onclick="resetStage2Chips()" class="px-3.5 py-2.5 bg-slate-200 dark:bg-slate-700 text-slate-700 dark:text-slate-200 rounded-xl text-xs font-bold">
+                                Clear
+                            </button>
+                        </div>
+                        <button onclick="toggleHint('s2-hint-box')" class="px-3.5 py-2.5 bg-amber-100 text-amber-800 rounded-xl text-xs font-bold">
+                            <i class="fa-solid fa-lightbulb mr-1"></i> Sentence Clue
+                        </button>
+                    </div>
+
+                    <div id="s2-hint-box" class="hidden p-3 bg-amber-50 dark:bg-amber-950/40 border border-amber-200 rounded-xl text-xs text-amber-900 dark:text-amber-200">
+                        💡 ${item.hint}
+                    </div>
+
+                    <div id="s2-feedback" class="hidden p-3 rounded-2xl text-xs font-bold"></div>
+                </div>
+            `;
+        }
+
+        function selectS2Word(btn, word) {
+            btn.disabled = true;
+            btn.classList.add('opacity-40', 'scale-95');
+            gameState.s2SelectedWords.push({ word, btn });
+
+            const targetBox = document.getElementById('s2-target-box');
+            const placeholder = document.getElementById('s2-placeholder');
+            if(placeholder) placeholder.remove();
+
+            const chip = document.createElement('span');
+            chip.className = "px-3 py-1.5 rounded-xl bg-indigo-600 text-white font-bold text-sm shadow-xs";
+            chip.innerText = word;
+            targetBox.appendChild(chip);
+        }
+
+        function resetStage2Chips() {
+            renderStage2(document.getElementById('game-stage-content'));
+        }
+
+        function checkStage2Sentence() {
+            const currentItem = gameData.stage2[gameState.s2Index];
+            const assembled = gameState.s2SelectedWords.map(o => o.word).join(' ');
+            const feedback = document.getElementById('s2-feedback');
+            feedback.classList.remove('hidden', 'bg-emerald-100', 'text-emerald-800', 'bg-rose-100', 'text-rose-800');
+
+            if(assembled.trim() === currentItem.targetSentence) {
+                gameState.xp += 25;
+                gameState.streak += 1;
+                unlockBadge('Sentence Constructor Badge');
+                updateGameStats();
+                feedback.classList.add('bg-emerald-100', 'text-emerald-800');
+                feedback.innerHTML = `<i class="fa-solid fa-circle-check mr-1.5 text-base"></i> Perfect Construction! (+25 XP)<br>"${currentItem.targetSentence}"`;
+                speakText(currentItem.targetSentence);
+
+                setTimeout(() => {
+                    gameState.s2Index = (gameState.s2Index + 1) % gameData.stage2.length;
+                    renderStage2(document.getElementById('game-stage-content'));
+                }, 2500);
+            } else {
+                feedback.classList.add('bg-rose-100', 'text-rose-800');
+                feedback.innerHTML = `<i class="fa-solid fa-circle-xmark mr-1.5 text-base"></i> Sentence order isn't quite right. Try again or check clue!`;
+            }
+        }
+
+        function renderStage3(container) {
+            const doc = gameData.stage3[gameState.s3DocIndex];
+            container.innerHTML = `
+                <div class="card-bg p-6 rounded-3xl border shadow-sm space-y-4">
+                    <div class="flex items-center justify-between">
+                        <h3 class="font-bold text-lg text-indigo-700 dark:text-indigo-300">
+                            <i class="fa-solid fa-file-pen mr-2"></i>Stage 3: Real-World Document Repair (${gameState.s3DocIndex + 1} / ${gameData.stage3.length})
+                        </h3>
+                        <span class="text-xs bg-indigo-100 text-indigo-800 dark:bg-indigo-950/60 dark:text-indigo-300 px-2.5 py-1 rounded-full font-bold">
+                            ${doc.type}
+                        </span>
+                    </div>
+
+                    <div class="p-4 bg-slate-50 dark:bg-slate-800/80 rounded-2xl border border-slate-200 dark:border-slate-700 space-y-3">
+                        <h4 class="font-bold text-sm text-slate-800 dark:text-slate-200">${doc.title}</h4>
+                        
+                        <div class="text-sm leading-relaxed space-y-2" id="s3-doc-text">
+                            ${renderStage3DocBody(doc)}
+                        </div>
+                    </div>
+
+                    <div class="flex flex-wrap items-center justify-between gap-3 pt-2">
+                        <div class="flex items-center gap-2">
+                            <button onclick="checkStage3Doc()" class="px-5 py-2.5 bg-indigo-600 hover:bg-indigo-700 text-white rounded-xl text-xs font-bold shadow-sm">
+                                Validate Document
+                            </button>
+                            <button onclick="nextStage3Doc()" class="px-3.5 py-2.5 bg-slate-200 dark:bg-slate-700 text-xs font-bold rounded-xl">
+                                Next Document <i class="fa-solid fa-arrow-right ml-1"></i>
+                            </button>
+                        </div>
+                        <div id="s3-feedback" class="hidden text-xs font-bold"></div>
+                    </div>
+                </div>
+            `;
+        }
+
+        function renderStage3DocBody(doc) {
+            let html = "";
+            doc.body.forEach(part => {
+                if(typeof part === 'string') {
+                    html += part;
+                } else {
+                    html += `
+                        <select id="s3-select-${part.id}" class="inline-block px-2 py-1 mx-1 rounded-lg border border-indigo-300 dark:border-indigo-700 bg-white dark:bg-slate-900 font-bold text-xs text-indigo-700 dark:text-indigo-300 focus:outline-none">
+                            <option value="">[ Choose Comparative ]</option>
+                            ${part.choices.map(c => `<option value="${c}">${c}</option>`).join('')}
+                        </select>
+                    `;
+                }
+            });
+            return html;
+        }
+
+        function nextStage3Doc() {
+            gameState.s3DocIndex = (gameState.s3DocIndex + 1) % gameData.stage3.length;
+            renderStage3(document.getElementById('game-stage-content'));
+        }
+
+        function checkStage3Doc() {
+            const doc = gameData.stage3[gameState.s3DocIndex];
+            let allCorrect = true;
+
+            doc.body.forEach(part => {
+                if(typeof part !== 'string') {
+                    const sel = document.getElementById(`s3-select-${part.id}`);
+                    if(sel && sel.value !== part.correct) {
+                        allCorrect = false;
+                        sel.classList.add('border-rose-500', 'bg-rose-50');
+                    } else if(sel) {
+                        sel.classList.remove('border-rose-500', 'bg-rose-50');
+                        sel.classList.add('border-emerald-500', 'bg-emerald-50');
+                    }
+                }
+            });
+
+            const feedback = document.getElementById('s3-feedback');
+            feedback.classList.remove('hidden', 'text-emerald-600', 'text-rose-600');
+
+            if(allCorrect) {
+                gameState.xp += 40;
+                gameState.streak += 1;
+                unlockBadge('Document Editor Badge');
+                updateGameStats();
+                feedback.classList.add('text-emerald-600');
+                feedback.innerHTML = `<i class="fa-solid fa-circle-check mr-1 text-base"></i> Document Repair Complete! (+40 XP)`;
+                speakText("Document Repair Complete! All comparative selections are accurate.");
+            } else {
+                feedback.classList.add('text-rose-600');
+                feedback.innerHTML = `<i class="fa-solid fa-circle-xmark mr-1 text-base"></i> Some selections need correction. Check highlighted boxes!`;
+            }
+        }
+
+        function renderStage4(container) {
+            const prompt = gameData.stage4[gameState.s4PromptIndex];
+
+            container.innerHTML = `
+                <div class="card-bg p-6 rounded-3xl border shadow-sm space-y-4">
+                    <div class="flex items-center justify-between">
+                        <h3 class="font-bold text-lg text-indigo-700 dark:text-indigo-300">
+                            <i class="fa-solid fa-pen-nib mr-2"></i>Stage 4: Comparative Text Creator (${gameState.s4PromptIndex + 1} / ${gameData.stage4.length})
+                        </h3>
+                        <span class="text-xs bg-indigo-100 text-indigo-800 dark:bg-indigo-950/60 dark:text-indigo-300 px-2.5 py-1 rounded-full font-bold">
+                            Interactive Writer
+                        </span>
+                    </div>
+
+                    <div class="p-4 bg-indigo-50 dark:bg-indigo-950/40 rounded-2xl border border-indigo-200 dark:border-indigo-900 space-y-2">
+                        <h4 class="font-bold text-sm text-indigo-900 dark:text-indigo-200">${prompt.title}</h4>
+                        <p class="text-xs opacity-90">${prompt.prompt}</p>
+                    </div>
+
+                    <!-- Quick Helper Phrase Chips -->
+                    <div class="space-y-1.5">
+                        <span class="text-xs font-bold text-slate-400 block">Tap Helper Phrases to Insert:</span>
+                        <div class="flex flex-wrap gap-1.5">
+                            ${prompt.helperChips.map(chip => `
+                                <button onclick="insertPhraseChip('s4-textarea', '${chip.replace(/'/g, "\\'")}')" class="px-2.5 py-1 bg-indigo-100 dark:bg-indigo-950/60 text-indigo-800 dark:text-indigo-200 rounded-lg text-xs font-bold hover:bg-indigo-200">
+                                    + "${chip}"
+                                </button>
+                            `).join('')}
+                        </div>
+                    </div>
+
+                    <!-- Target Grammar Patterns Checklist -->
+                    <div class="p-3 bg-slate-50 dark:bg-slate-800 rounded-2xl text-xs space-y-1.5">
+                        <span class="font-bold text-slate-500 block">Live Grammar Target Checklist:</span>
+                        <div class="flex flex-wrap gap-2 text-[11px]">
+                            <span id="chk-er" class="px-2.5 py-1 rounded-lg bg-slate-200 dark:bg-slate-700 text-slate-600 dark:text-slate-400 font-bold">⚪ Short Comparative (-er than)</span>
+                            <span id="chk-more" class="px-2.5 py-1 rounded-lg bg-slate-200 dark:bg-slate-700 text-slate-600 dark:text-slate-400 font-bold">⚪ Long Comparative (more ... than)</span>
+                            <span id="chk-super" class="px-2.5 py-1 rounded-lg bg-slate-200 dark:bg-slate-700 text-slate-600 dark:text-slate-400 font-bold">⚪ Superlative (the best / the most)</span>
+                            <span id="chk-as" class="px-2.5 py-1 rounded-lg bg-slate-200 dark:bg-slate-700 text-slate-600 dark:text-slate-400 font-bold">⚪ Equality (as ... as)</span>
+                        </div>
+                    </div>
+
+                    <!-- User Text Editor -->
+                    <div class="space-y-2">
+                        <textarea id="s4-textarea" rows="4" oninput="analyzeStage4Text()" placeholder="Type your comparative review here... e.g., Phone A is faster than Phone B..." 
+                                  class="w-full p-3.5 rounded-2xl border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-900 text-sm font-medium focus:outline-none focus:ring-2 focus:ring-indigo-500 leading-relaxed"></textarea>
+                    </div>
+
+                    <div class="flex flex-wrap items-center justify-between gap-3">
+                        <div class="flex items-center gap-2">
+                            <button onclick="submitStage4Text()" class="px-5 py-2.5 bg-indigo-600 hover:bg-indigo-700 text-white rounded-xl text-xs font-bold shadow-sm">
+                                Evaluate Review
+                            </button>
+                            <button onclick="nextStage4Prompt()" class="px-3.5 py-2.5 bg-slate-200 dark:bg-slate-700 text-xs font-bold rounded-xl">
+                                Next Scenario <i class="fa-solid fa-arrow-right ml-1"></i>
+                            </button>
+                        </div>
+                        <button onclick="insertS4Example('${prompt.example.replace(/'/g, "\\'")}')" class="px-3 py-2.5 bg-slate-200 dark:bg-slate-700 text-xs font-bold rounded-xl">
+                            Load Sample Text
+                        </button>
+                    </div>
+
+                    <div id="s4-feedback" class="hidden p-4 rounded-2xl text-xs font-bold space-y-2"></div>
+                </div>
+            `;
+        }
+
+        function insertPhraseChip(textareaId, phrase) {
+            const area = document.getElementById(textareaId);
+            if(!area) return;
+            area.value = area.value ? area.value + " " + phrase : phrase;
+            if(textareaId === 's4-textarea') analyzeStage4Text();
+            else if(textareaId === 's5-textarea') analyzeStage5Essay();
+        }
+
+        function nextStage4Prompt() {
+            gameState.s4PromptIndex = (gameState.s4PromptIndex + 1) % gameData.stage4.length;
+            renderStage4(document.getElementById('game-stage-content'));
+        }
+
+        function insertS4Example(exampleText) {
+            const area = document.getElementById('s4-textarea');
+            area.value = exampleText;
+            analyzeStage4Text();
+        }
+
+        function analyzeStage4Text() {
+            const text = document.getElementById('s4-textarea').value.toLowerCase();
+            
+            const hasEr = /\b\w+er\s+than\b/.test(text) || /\b(faster|cheaper|taller|bigger|slower)\s+than\b/.test(text);
+            const hasMore = /\bmore\s+\w+\s+than\b/.test(text) || /\bmore\s+(expensive|interesting|popular|comfortable)\b/.test(text);
+            const hasSuper = /\bthe\s+(best|most|fastest|cheapest|greatest)\b/.test(text);
+            const hasAs = /\bas\s+\w+\s+as\b/.test(text);
+
+            updateChecklistBadge('chk-er', hasEr, 'Short Comparative (-er than)');
+            updateChecklistBadge('chk-more', hasMore, 'Long Comparative (more ... than)');
+            updateChecklistBadge('chk-super', hasSuper, 'Superlative (the best / the most)');
+            updateChecklistBadge('chk-as', hasAs, 'Equality (as ... as)');
+        }
+
+        function submitStage4Text() {
+            const text = document.getElementById('s4-textarea').value.trim();
+            const feedback = document.getElementById('s4-feedback');
+            feedback.classList.remove('hidden', 'bg-emerald-100', 'text-emerald-800', 'bg-amber-100', 'text-amber-800', 'dark:bg-emerald-950/60', 'dark:bg-amber-950/60');
+
+            if(text.length < 25) {
+                feedback.classList.add('bg-amber-100', 'text-amber-800');
+                feedback.innerHTML = `<i class="fa-solid fa-triangle-exclamation mr-1"></i> Text is too short. Please write at least 2 or 3 sentences comparing items!`;
+                return;
+            }
+
+            const hasDoubleComp = /\bmore\s+\w+er\b/.test(text.toLowerCase());
+            const hasThenError = /\b(faster|cheaper|taller|better|more)\s+then\b/.test(text.toLowerCase());
+
+            if(hasDoubleComp || hasThenError) {
+                feedback.classList.add('bg-amber-100', 'text-amber-800');
+                let errText = "Dyslexia Trap Warning: ";
+                if(hasDoubleComp) errText += "Avoid double comparatives like 'more bigger'! Choose either '-er' or 'more'. ";
+                if(hasThenError) errText += "Use 'THAN' for comparisons (e.g. better THAN), not 'then'. ";
+                feedback.innerHTML = `<i class="fa-solid fa-bug mr-1"></i> ${errText}`;
+                return;
+            }
+
+            gameState.xp += 50;
+            gameState.streak += 1;
+            unlockBadge('Comparative Author Badge');
+            updateGameStats();
+
+            feedback.classList.add('bg-emerald-100', 'text-emerald-800');
+            feedback.innerHTML = `
+                <div class="text-base font-bold">⭐⭐⭐⭐⭐ Outstanding Comparative Review! (+50 XP)</div>
+                <p>Your text demonstrates great functional command of comparative and superlative structures!</p>
+            `;
+            speakText("Outstanding Comparative Review! Your text demonstrates great functional command of comparative structures.");
+        }
+
+        function renderStage5(container) {
+            const essayPrompt = gameData.stage5[gameState.s5PromptIndex];
+
+            container.innerHTML = `
+                <div class="card-bg p-6 rounded-3xl border shadow-sm space-y-4">
+                    <div class="flex items-center justify-between">
+                        <h3 class="font-bold text-lg text-indigo-700 dark:text-indigo-300">
+                            <i class="fa-solid fa-graduation-cap mr-2"></i>Stage 5: C1 Essay Upgrade Studio (${gameState.s5PromptIndex + 1} / ${gameData.stage5.length})
+                        </h3>
+                        <span class="text-xs bg-purple-100 text-purple-800 dark:bg-purple-950/60 dark:text-purple-300 px-2.5 py-1 rounded-full font-bold">
+                            C1 Advanced Essay
+                        </span>
+                    </div>
+
+                    <div class="p-4 bg-purple-50 dark:bg-purple-950/40 rounded-2xl border border-purple-200 dark:border-purple-900 space-y-2">
+                        <h4 class="font-bold text-sm text-purple-900 dark:text-purple-200">${essayPrompt.title}</h4>
+                        <p class="text-xs opacity-90">${essayPrompt.prompt}</p>
+                    </div>
+
+                    <!-- Helper Phrase Chips for C1 -->
+                    <div class="space-y-1.5">
+                        <span class="text-xs font-bold text-slate-400 block">Tap C1 Advanced Phrases to Insert:</span>
+                        <div class="flex flex-wrap gap-1.5">
+                            ${essayPrompt.helperChips.map(chip => `
+                                <button onclick="insertPhraseChip('s5-textarea', '${chip.replace(/'/g, "\\'")}')" class="px-2.5 py-1 bg-purple-100 dark:bg-purple-950/60 text-purple-800 dark:text-purple-200 rounded-lg text-xs font-bold hover:bg-purple-200">
+                                    + "${chip}"
+                                </button>
+                            `).join('')}
+                        </div>
+                    </div>
+
+                    <!-- C1 Target Structures Checklist -->
+                    <div class="p-3 bg-slate-50 dark:bg-slate-800 rounded-2xl text-xs space-y-1.5">
+                        <span class="font-bold text-slate-500 block">C1 Advanced Structures Checklist:</span>
+                        <div class="flex flex-wrap gap-2 text-[11px]">
+                            <span id="chk-c1-double" class="px-2.5 py-1 rounded-lg bg-slate-200 dark:bg-slate-700 text-slate-600 dark:text-slate-400 font-bold">⚪ The [comp]..., the [comp]...</span>
+                            <span id="chk-c1-allmore" class="px-2.5 py-1 rounded-lg bg-slate-200 dark:bg-slate-700 text-slate-600 dark:text-slate-400 font-bold">⚪ all the more [adj]</span>
+                            <span id="chk-c1-nothing" class="px-2.5 py-1 rounded-lg bg-slate-200 dark:bg-slate-700 text-slate-600 dark:text-slate-400 font-bold">⚪ nothing like as [adj] as</span>
+                        </div>
+                    </div>
+
+                    <!-- C1 Essay Editor -->
+                    <div class="space-y-2">
+                        <textarea id="s5-textarea" rows="5" oninput="analyzeStage5Essay()" placeholder="Refine your C1 essay here..." 
+                                  class="w-full p-3.5 rounded-2xl border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-900 text-sm font-medium focus:outline-none focus:ring-2 focus:ring-purple-500 leading-relaxed"></textarea>
+                    </div>
+
+                    <div class="flex flex-wrap items-center justify-between gap-3">
+                        <div class="flex items-center gap-2">
+                            <button onclick="submitStage5Essay()" class="px-5 py-2.5 bg-purple-600 hover:bg-purple-700 text-white rounded-xl text-xs font-bold shadow-sm">
+                                Submit C1 Essay
+                            </button>
+                            <button onclick="nextStage5Prompt()" class="px-3.5 py-2.5 bg-slate-200 dark:bg-slate-700 text-xs font-bold rounded-xl">
+                                Next Essay Prompt <i class="fa-solid fa-arrow-right ml-1"></i>
+                            </button>
+                        </div>
+                        <button onclick="insertS5Draft('${essayPrompt.initialDraft.replace(/'/g, "\\'")}')" class="px-3 py-2.5 bg-slate-200 dark:bg-slate-700 text-xs font-bold rounded-xl">
+                            Load C1 Draft
+                        </button>
+                    </div>
+
+                    <div id="s5-feedback" class="hidden p-4 rounded-2xl text-xs font-bold space-y-2"></div>
+                </div>
+            `;
+        }
+
+        function nextStage5Prompt() {
+            gameState.s5PromptIndex = (gameState.s5PromptIndex + 1) % gameData.stage5.length;
+            renderStage5(document.getElementById('game-stage-content'));
+        }
+
+        function insertS5Draft(draft) {
+            const area = document.getElementById('s5-textarea');
+            area.value = draft;
+            analyzeStage5Essay();
+        }
+
+        function analyzeStage5Essay() {
+            const text = document.getElementById('s5-textarea').value.toLowerCase();
+
+            const hasDouble = /\bthe\s+\w+,\s+the\s+\w+\b/.test(text) || /\bthe\s+(more|greater|earlier)\b.*\bthe\s+(more|higher|sooner|better)\b/.test(text);
+            const hasAllMore = /\ball\s+the\s+more\b/.test(text);
+            const hasNothingLike = /\bnothing\s+like\s+as\b/.test(text);
+
+            updateChecklistBadge('chk-c1-double', hasDouble, 'The [comp]..., the [comp]...');
+            updateChecklistBadge('chk-c1-allmore', hasAllMore, 'all the more [adj]');
+            updateChecklistBadge('chk-c1-nothing', hasNothingLike, 'nothing like as [adj] as');
+        }
+
+        function submitStage5Essay() {
+            const text = document.getElementById('s5-textarea').value.trim();
+            const feedback = document.getElementById('s5-feedback');
+            feedback.classList.remove('hidden', 'bg-emerald-100', 'text-emerald-800', 'bg-amber-100', 'text-amber-800', 'dark:bg-emerald-950/60', 'dark:bg-amber-950/60');
+
+            if(text.length < 50) {
+                feedback.classList.add('bg-amber-100', 'text-amber-800');
+                feedback.innerHTML = `<i class="fa-solid fa-triangle-exclamation mr-1"></i> Please provide a fuller essay response with C1 structures.`;
+                return;
+            }
+
+            gameState.xp += 100;
+            gameState.streak += 1;
+            unlockBadge('C1 Master Essayist Trophy');
+            updateGameStats();
+
+            feedback.classList.add('bg-emerald-100', 'text-emerald-800');
+            feedback.innerHTML = `
+                <div class="text-base font-bold">🎓 C1 Advanced Essay Mastery Achieved! (+100 XP)</div>
+                <p>You have successfully integrated advanced parallel comparatives and literary structures into formal written communication!</p>
+            `;
+            speakText("C1 Advanced Essay Mastery Achieved! You have successfully integrated advanced comparative structures.");
+        }
+
+        function unlockBadge(badgeName) {
+            if(!gameState.badges.includes(badgeName)) {
+                gameState.badges.push(badgeName);
+            }
+        }
+
+        function updateGameStats() {
+            const xpEl = document.getElementById('game-xp');
+            const streakEl = document.getElementById('game-streak');
+            const badgeEl = document.getElementById('game-badges');
+            if(xpEl) xpEl.innerText = gameState.xp;
+            if(streakEl) streakEl.innerText = gameState.streak;
+            if(badgeEl) badgeEl.innerText = `${gameState.badges.length}/5`;
         }
 
         // RENDER PRACTICE VIEW WITH REAL-LIFE EXERCISES
@@ -1277,15 +1876,19 @@
             document.getElementById('fc-sentence').innerText = `"${item.sentence}"`;
         }
 
-        // SWITCH MODES (Theory / Practice / Flashcards)
+        // SWITCH MODES (Theory / Practice / Flashcards / Game)
         function switchMode(mode) {
             currentMode = mode;
-            ['theory', 'practice', 'flashcards'].forEach(m => {
+            ['theory', 'practice', 'flashcards', 'game'].forEach(m => {
                 const btn = document.getElementById(`mode-${m}`);
                 const view = document.getElementById(`view-${m}`);
+                if (!btn || !view) return;
                 if(m === mode) {
                     btn.className = "px-4 py-2 rounded-xl font-bold bg-blue-100 text-blue-800 dark:bg-blue-900/60 dark:text-blue-200 text-sm";
                     view.classList.remove('hidden');
+                    if (m === 'game') {
+                        renderGameStudio();
+                    }
                 } else {
                     btn.className = "px-4 py-2 rounded-xl font-bold text-slate-600 dark:text-slate-400 hover:bg-slate-100 dark:hover:bg-slate-800 text-sm";
                     view.classList.add('hidden');
